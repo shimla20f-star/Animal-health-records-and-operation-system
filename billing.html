@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Billing</title>
+  <link rel="stylesheet" href="dashboard.css">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined">
+  <style>
+    /* CARDS */
+    #billingCards {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 15px;
+      margin-top: 15px;
+    }
+    .billing-card {
+      background: #fff;
+      backdrop-filter: blur(10px);
+      padding: 15px;
+      border-radius: 15px;
+      width: 260px;
+      cursor: pointer;
+      position: relative;
+    }
+    .billing-card h3 {
+      margin: 5px 0;
+    }
+    .edit-btn, .delete-btn, .invoice-btn {
+      padding: 4px 8px;
+      margin: 2px;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+    .edit-btn { background: #28a745; color: white; }
+    .delete-btn { background: #dc3545; color: white; }
+    .invoice-btn { background: #007bff; color: white; }
+
+    /* POPUP */
+    .popup-overlay {
+      display: none;
+      position: fixed;
+      top:0; left:0; width:100%; height:100%;
+      background: rgba(0,0,0,0.5);
+      justify-content: center;
+      align-items: center;
+      z-index: 1000;
+    }
+    .popup-box {
+      background: white;
+      padding: 20px;
+      border-radius: 15px;
+      width: 500px;
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+    .popup-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .popup-header .close-btn { cursor: pointer; }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+      margin-top: 10px;
+    }
+    .form-grid input, .form-grid select {
+      padding: 8px;
+      border-radius: 8px;
+      border: 1px solid #ccc;
+      width: 100%;
+    }
+    .form-buttons {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 10px;
+    }
+    .radio-group {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+    }
+  </style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<aside class="sidebar">
+  <div class="logo">
+    <img src="7a6f867d646ae952da35b16d518153cd.jpg">
+    <h2>ARAOS</h2>
+  </div>
+  <input type="text" placeholder="Search..." class="search-box">
+  <ul class="links">
+    <h4>Main Menu</h4>
+    <li><span class="material-symbols-outlined">dashboard</span><a href="dashboardpage.html">Dashboard</a></li>
+    <li><span class="material-symbols-outlined">pets</span><a href="petsandowners.html">Pets & Owners</a></li>
+    <li><span class="material-symbols-outlined">event</span><a href="appointments.html">Appointments</a></li>
+    <li><span class="material-symbols-outlined">medical_information</span><a href="medicalrecords.html">Medical Records</a></li>
+    <li><span class="material-symbols-outlined">badge</span><a href="consultants.html">Consultants</a></li>
+    <li><span class="material-symbols-outlined">inventory_2</span><a href="inventory.html">Inventory</a></li>
+    <li><span class="material-symbols-outlined">receipt_long</span><a href="billing.html">Billing</a></li>
+    <li><span class="material-symbols-outlined">bar_chart</span><a href="reports.html">Reports</a></li>
+    <li><span class="material-symbols-outlined">smart_toy</span><a href="chatbot.html">Chatbot</a></li>
+    <hr>
+    <li><span class="material-symbols-outlined">settings</span><a href="#">Settings</a></li>
+    <li class="logout-link" id="logoutBtn">
+  <span class="material-symbols-outlined">logout</span>
+  <a href="#">Logout</a>
+</li>
+  </ul>
+</aside>
+
+<!-- MAIN -->
+<main class="main-content">
+
+  <!-- TOP BAR -->
+   <!-- TOP BAR -->
+<div class="top-box">
+
+  <!-- HEADER -->
+  <div class="appointment-header">
+    <div class="title-section">
+      <h2>Billing</h2>
+      <p class="sub-text">Manage invoices & payments</p>
+    </div>
+  </div>
+
+  <!-- CONTROLS (RIGHT SIDE) -->
+  <div class="top-controls">
+    <div class="theme-toggle" onclick="toggleTheme()">
+      <span id="themeIcon" class="material-symbols-outlined">dark_mode</span>
+    </div>
+    <div id="date" class="date-box"></div>
+  </div>
+
+</div>
+
+  <!-- ACTION BAR -->
+  <div class="appointment-actions" style="display:flex; gap:10px; flex-wrap:wrap; align-items:center;">
+    <input type="text" id="searchBilling" placeholder="Search..." class="search-bar" onkeyup="searchBilling()">
+    <select id="statusFilter" onchange="searchBilling()">
+      <option value="">All Status</option>
+      <option>Paid</option>
+      <option>Pending</option>
+    </select>
+    <button class="add-btn" onclick="openBillingPopup()">+ Create Invoice</button>
+  </div>
+
+  <!-- CARDS -->
+  <div id="billingCards"></div>
+
+</main>
+
+<!-- POPUP FORM -->
+<div id="billingPopup" class="popup-overlay">
+  <div class="popup-box">
+    <div class="popup-header">
+      <h2>Create Invoice</h2>
+      <span class="close-btn" onclick="closeBillingPopup()">✖</span>
+    </div>
+
+    <form id="billingForm" class="form-grid">
+      <!-- Owner & Pet -->
+      <select id="ownerName" required>
+        <option value="">Select Owner *</option>
+      </select>
+      <select id="petName" required>
+        <option value="">Select Pet *</option>
+      </select>
+
+      <!-- Fees -->
+      <input type="number" id="consultFee" placeholder="Consultation Fee *" min="0" required>
+      <input type="number" id="medicineCost" placeholder="Medicine Cost *" min="0" required>
+      <input type="number" id="totalAmount" placeholder="Total Amount" readonly required>
+
+      <!-- Payment Method -->
+      <div class="radio-group">
+        <label><input type="radio" name="paymentMethod" value="Cash" required> Cash</label>
+        <label><input type="radio" name="paymentMethod" value="Card"> Card</label>
+      </div>
+
+      <!-- Payment Status -->
+      <div class="radio-group">
+        <label><input type="radio" name="paymentStatus" value="Paid" required> Paid</label>
+        <label><input type="radio" name="paymentStatus" value="Pending"> Pending</label>
+      </div>
+
+      <!-- Invoice ID & Date -->
+      <input type="text" id="invoiceID" placeholder="Invoice ID" readonly>
+      <input type="text" id="invoiceDate" placeholder="Date" readonly>
+
+      <div class="form-buttons">
+        <button type="button" onclick="closeBillingPopup()">Cancel</button>
+        <button type="submit" class="btn-save">Save</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+  // ======================= BILLING DETAIL POPUP =======================
+
+function openBillingDetail(index) {
+  const inv = billing[index];
+
+  const content = `
+    <h2>Invoice Details</h2>
+
+    <p><strong>Invoice ID:</strong> ${inv.invoiceID}</p>
+    <p><strong>Owner:</strong> ${inv.owner}</p>
+    <p><strong>Pet:</strong> ${inv.pet}</p>
+
+    <p><strong>Consultation Fee:</strong> $${inv.consultFee}</p>
+    <p><strong>Medicine Cost:</strong> $${inv.medicineCost}</p>
+    <p><strong>Total Amount:</strong> $${inv.totalAmount}</p>
+
+    <p><strong>Payment Method:</strong> ${inv.paymentMethod}</p>
+    <p><strong>Payment Status:</strong> ${inv.paymentStatus}</p>
+
+    <p><strong>Date:</strong> ${inv.invoiceDate}</p>
+  `;
+
+  document.getElementById("billingDetailContent").innerHTML = content;
+  document.getElementById("billingDetailPopup").style.display = "flex";
+}
+
+function closeBillingDetail() {
+  document.getElementById("billingDetailPopup").style.display = "none";
+}
+  // ======================= Live Date/Time =======================
+  function updateDateTime() {
+    const dateBox = document.getElementById("date");
+    const now = new Date();
+    const days = ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
+    const months = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+    dateBox.innerText = `${days[now.getDay()]}, ${months[now.getMonth()]} ${now.getDate()}, ${now.getFullYear()} ${now.toLocaleTimeString()}`;
+  }
+  setInterval(updateDateTime, 1000);
+  updateDateTime();
+
+  // ======================= Billing JS =======================
+  let billing = JSON.parse(localStorage.getItem("billing")) || [];
+  let editIndex = null;
+
+  const billingForm = document.getElementById("billingForm");
+  const billingCards = document.getElementById("billingCards");
+
+  function openBillingPopup() {
+    document.getElementById("billingPopup").style.display = "flex";
+    populateOwnerPetDropdowns();
+    generateInvoiceID();
+    document.getElementById("invoiceDate").value = new Date().toLocaleString();
+    calculateTotal();
+  }
+  function closeBillingPopup() {
+    document.getElementById("billingPopup").style.display = "none";
+    billingForm.reset();
+    editIndex = null;
+  }
+
+  function generateInvoiceID() {
+    document.getElementById("invoiceID").value = "INV-" + Date.now();
+  }
+
+  function calculateTotal() {
+    const consult = parseFloat(document.getElementById("consultFee").value) || 0;
+    const medicine = parseFloat(document.getElementById("medicineCost").value) || 0;
+    document.getElementById("totalAmount").value = (consult + medicine).toFixed(2);
+  }
+
+  billingForm.consultFee.addEventListener("input", calculateTotal);
+  billingForm.medicineCost.addEventListener("input", calculateTotal);
+
+  billingForm.addEventListener("submit", function(e){
+    e.preventDefault();
+    const paymentMethod = document.querySelector('input[name="paymentMethod"]:checked')?.value;
+    const paymentStatus = document.querySelector('input[name="paymentStatus"]:checked')?.value;
+
+    const invoice = {
+      owner: document.getElementById("ownerName").value,
+      pet: document.getElementById("petName").value,
+      consultFee: document.getElementById("consultFee").value,
+      medicineCost: document.getElementById("medicineCost").value,
+      totalAmount: document.getElementById("totalAmount").value,
+      paymentMethod,
+      paymentStatus,
+      invoiceID: document.getElementById("invoiceID").value,
+      invoiceDate: document.getElementById("invoiceDate").value
+    };
+
+    if(editIndex!==null) billing[editIndex] = invoice;
+    else billing.push(invoice);
+
+    localStorage.setItem("billing", JSON.stringify(billing));
+    renderBilling();
+    closeBillingPopup();
+    alert("Invoice saved successfully ✅");
+  });
+
+  function renderBilling(){
+  billingCards.innerHTML = "";
+
+  billing.forEach((inv, index)=>{
+    const card = document.createElement("div");
+    card.className = "pet-card"; // ✅ SAME CLASS AS PETS
+
+    card.innerHTML = `
+      <h3>${inv.pet}</h3>
+      <p><strong>Owner:</strong> ${inv.owner}</p>
+      <p><strong>Total:</strong> $${inv.totalAmount}</p>
+      <p><strong>Status:</strong> ${inv.paymentStatus}</p>
+
+      <button class="edit-btn" onclick="editInvoice(${index});event.stopPropagation()">Edit</button>
+      <button class="delete-btn" onclick="deleteInvoice(${index});event.stopPropagation()">Delete</button>
+    `;
+
+    // ✅ CLICK CARD → OPEN DETAILS
+    card.onclick = () => openBillingDetail(index);
+
+    billingCards.appendChild(card);
+  });
+}
+
+  function editInvoice(index){
+    const inv = billing[index];
+    editIndex = index;
+    openBillingPopup();
+    document.getElementById("ownerName").value = inv.owner;
+    populatePetDropdown(inv.owner, inv.pet);
+    document.getElementById("consultFee").value = inv.consultFee;
+    document.getElementById("medicineCost").value = inv.medicineCost;
+    document.getElementById("totalAmount").value = inv.totalAmount;
+    document.querySelector(`input[name="paymentMethod"][value="${inv.paymentMethod}"]`).checked = true;
+    document.querySelector(`input[name="paymentStatus"][value="${inv.paymentStatus}"]`).checked = true;
+    document.getElementById("invoiceID").value = inv.invoiceID;
+    document.getElementById("invoiceDate").value = inv.invoiceDate;
+  }
+
+  function deleteInvoice(index){
+    if(confirm("Delete this invoice?")) {
+      billing.splice(index,1);
+      localStorage.setItem("billing", JSON.stringify(billing));
+      renderBilling();
+    }
+  }
+
+  function createInvoice(index){
+    alert("Invoice generated for " + billing[index].invoiceID);
+  }
+
+  function searchBilling(){
+    const term = document.getElementById("searchBilling").value.toLowerCase();
+    const status = document.getElementById("statusFilter").value;
+    document.querySelectorAll(".billing-card").forEach(card=>{
+      const matchesTerm = card.innerText.toLowerCase().includes(term);
+      const matchesStatus = status === "" || card.innerText.includes(status);
+      card.style.display = (matchesTerm && matchesStatus) ? "block" : "none";
+    });
+  }
+
+  renderBilling();
+
+  // ======================= Owner & Pet Dropdowns =======================
+  function populateOwnerPetDropdowns(){
+    const petsData = JSON.parse(localStorage.getItem("pets")) || [];
+    const ownerSelect = document.getElementById("ownerName");
+
+    ownerSelect.innerHTML = '<option value="">Select Owner *</option>';
+    const uniqueOwners = [...new Set(petsData.map(p=>p.ownerName))];
+    uniqueOwners.forEach(owner => {
+      const opt = document.createElement("option");
+      opt.value = owner;
+      opt.textContent = owner;
+      ownerSelect.appendChild(opt);
+    });
+
+    populatePetDropdown(ownerSelect.value);
+
+    ownerSelect.addEventListener("change", function(){
+      populatePetDropdown(this.value);
+    });
+  }
+
+  function populatePetDropdown(owner, selectedPet=''){
+    const petsData = JSON.parse(localStorage.getItem("pets")) || [];
+    const petSelect = document.getElementById("petName");
+    petSelect.innerHTML = '<option value="">Select Pet *</option>';
+    petsData.filter(p=>p.ownerName===owner).forEach(p=>{
+      const opt = document.createElement("option");
+      opt.value = p.petName;
+      opt.textContent = p.petName;
+      if(p.petName===selectedPet) opt.selected = true;
+      petSelect.appendChild(opt);
+    });
+  }
+
+</script>
+<!-- BILLING DETAIL POPUP (Same as Pets) -->
+<div id="billingDetailPopup" class="popup">
+  <div class="popup-content">
+    <span class="close-btn" onclick="closeBillingDetail()">&times;</span>
+    <div id="billingDetailContent"></div>
+
+    <div style="text-align:center; margin-top:15px;">
+      <button onclick="closeBillingDetail()" class="btn-save">OK</button>
+    </div>
+  </div>
+</div>
+<script>
+function confirmLogout(event) {
+  event.preventDefault();
+  if(confirm("Are you sure you want to logout?")){
+    alert("Logged out successfully!");
+    window.location.href="index.html";
+  }
+}
+
+document.addEventListener('DOMContentLoaded', ()=>{
+  const logoutBtn = document.getElementById('logoutBtn');
+  if(logoutBtn) logoutBtn.addEventListener('click', confirmLogout);
+});
+</script>
+<script src="dashboard.js"></script>
+<script type="module" src="firebase-init.js"></script>
+<script type="module" src="shared-data.js"></script>
+</body>
+</html>

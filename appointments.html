@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Appointments</title>
+  <link rel="stylesheet" href="dashboard.css">
+  <!-- Icons -->
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined">
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<aside class="sidebar">
+  <div class="logo">
+    <img src="7a6f867d646ae952da35b16d518153cd.jpg" alt="logo">
+    <h2>ARAOS</h2>
+  </div>
+
+  <input type="text" placeholder="Search..." class="search-box">
+
+  <ul class="links">
+    <h4>Main Menu</h4>
+    <li><span class="material-symbols-outlined">dashboard</span><a href="dashboardpage.html">Dashboard</a></li>
+    <li><span class="material-symbols-outlined">pets</span><a href="petsandowners.html">Pets & Owners</a></li>
+    <li><span class="material-symbols-outlined">event</span><a href="appointments.html">Appointments</a></li>
+    <li><span class="material-symbols-outlined">medical_information</span><a href="medicalrecords.html">Medical Records</a></li>
+    <li><span class="material-symbols-outlined">badge</span><a href="consultants.html">Consultants</a></li>
+    <li><span class="material-symbols-outlined">inventory_2</span><a href="inventory.html">Inventory</a></li>
+    <li><span class="material-symbols-outlined">receipt_long</span><a href="billing.html">Billing</a></li>
+    <li><span class="material-symbols-outlined">bar_chart</span><a href="reports.html">Reports</a></li>
+    <li><span class="material-symbols-outlined">smart_toy</span><a href="chatbot.html">Chatbot</a></li>
+    <hr>
+    <li><span class="material-symbols-outlined">settings</span><a href="settings.html">Settings</a></li>
+    <li class="logout-link" id="logoutBtn">
+  <span class="material-symbols-outlined">logout</span>
+  <a href="#">Logout</a>
+</li>
+  </ul>
+</aside>
+
+<!-- MAIN CONTENT -->
+<main class="main-content">
+
+  <!-- TOP BOX -->
+  <div class="top-box">
+    <div class="appointment-header">
+      <div class="title-section">
+        <h2>Appointments</h2>
+        <p class="sub-text">Manage appointments and scheduling</p>
+      </div>
+    </div>
+    <div class="top-controls">
+      <div class="theme-toggle" onclick="toggleTheme()">
+        <span class="material-symbols-outlined" id="themeIcon">dark_mode</span>
+      </div>
+      <div id="date" class="date-box"></div>
+    </div>
+  </div>
+
+  <!-- ACTION BAR -->
+  <div class="appointment-actions">
+    <input type="text" id="searchStatus" placeholder="Search appointments..." class="search-bar">
+    <select id="statusFilter">
+      <option value="">All Status</option>
+      <option>Scheduled</option>
+      <option>Completed</option>
+      <option>Cancelled</option>
+    </select>
+    <button class="add-btn" onclick="openPopup()">+ Add Appointment</button>
+  </div>
+
+  <!-- TABLE -->
+  <table id="appointmentTable">
+  <thead>
+    <tr>
+      <th>Owner's Name</th>
+      <th>Pet's Name</th>
+      <th>Consultant</th>
+      <th>Date</th>
+      <th>Time</th>
+      <th>Reason</th>
+      <th>Status</th>
+      <th>Notes</th>
+      <th>Actions</th>
+    </tr>
+  </thead>
+  <tbody id="appointmentTableBody"></tbody>
+</table>
+
+</main>
+
+<!-- POPUP FORM -->
+<div id="appointmentPopup" class="popup-overlay">
+  <div class="popup-box">
+    <div class="popup-header">
+      <h2>Add Appointment</h2>
+      <span class="close-btn" onclick="closePopup()">✖</span>
+    </div>
+
+    <form id="appointmentForm" class="form-grid">
+      <select id="ownerName" required>
+        <option value="">Select Owner *</option>
+      </select>
+
+      <select id="petName" required>
+        <option value="">Select Pet *</option>
+      </select>
+
+      <input type="text" id="petsType" placeholder="Pet Type" readonly>
+
+      <label>Consultant</label>
+<select id="appointmentConsultant" required>
+  <option value="">Select Consultant</option>
+</select>
+
+      <div class="row">
+        <input type="date" id="appointmentDate" required>
+        <input type="time" id="appointmentTime" required>
+      </div>
+
+      <input type="text" id="reason" placeholder="Reason *" required>
+
+      <select id="status" required>
+        <option>Scheduled</option>
+        <option>Completed</option>
+        <option>Cancelled</option>
+      </select>
+
+      <textarea id="notes" placeholder="Notes (Optional)"></textarea>
+
+      <div class="form-buttons">
+        <button type="button" onclick="closePopup()">Cancel</button>
+        <button type="submit" class="btn-save">Save</button>
+        <button onclick="undoDelete()" class="undo-btn">Undo</button>
+<button onclick="redoDelete()" class="redo-btn">Redo</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script src="dashboard.js"></script>
+<script src="script.js"></script>
+<!-- At the very end of appointments.html, before </body> -->
+<script>
+  // ======================== Populate Consultant Dropdown ========================
+  function populateConsultantDropdown() {
+    const select = document.getElementById("appointmentConsultant");
+    select.innerHTML = '<option value="">Select Consultant</option>'; // Reset
+
+    const consultants = JSON.parse(localStorage.getItem("consultants")) || [];
+    consultants.forEach(c => {
+      const option = document.createElement("option");
+      option.value = c.id; // or c.name
+      option.textContent = c.name;
+      select.appendChild(option);
+    });
+  }
+
+  // Call it on page load
+  populateConsultantDropdown();
+</script>
+<script>
+function confirmLogout(event) {
+  event.preventDefault();
+  if(confirm("Are you sure you want to logout?")){
+    alert("Logged out successfully!");
+    window.location.href="index.html";
+  }
+}
+
+document.addEventListener('DOMContentLoaded', ()=>{
+  const logoutBtn = document.getElementById('logoutBtn');
+  if(logoutBtn) logoutBtn.addEventListener('click', confirmLogout);
+});
+</script>
+<script src="dashboard.js"></script>
+<script type="module" src="firebase-init.js"></script>
+<script type="module" src="shared-data.js"></script>
+</body>
+</body>
+</html>

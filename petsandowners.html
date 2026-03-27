@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pets & Owners</title>
+
+  <link rel="stylesheet" href="dashboard.css">
+
+  <!-- Icons -->
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined">
+</head>
+
+<body>
+
+<!-- SIDEBAR -->
+<aside class="sidebar">
+  <div class="logo">
+    <img src="7a6f867d646ae952da35b16d518153cd.jpg">
+    <h2>ARAOS</h2>
+  </div>
+
+  <input type="text" placeholder="Search..." class="search-box">
+
+  <ul class="links">
+    <h4>Main Menu</h4>
+
+    <li><span class="material-symbols-outlined">dashboard</span><a href="dashboardpage.html">Dashboard</a></li>
+    <li><span class="material-symbols-outlined">pets</span><a href="petsandowners.html">Pets & Owners</a></li>
+    <li><span class="material-symbols-outlined">event</span><a href="appointments.html">Appointments</a></li>
+    <li><span class="material-symbols-outlined">medical_information</span><a href="medicalrecords.html">Medical Records</a></li>
+    <li><span class="material-symbols-outlined">badge</span><a href="consultants.html">Consultants</a></li>
+    <li><span class="material-symbols-outlined">inventory_2</span><a href="inventory.html">Inventory</a></li>
+    <li><span class="material-symbols-outlined">receipt_long</span><a href="billing.html">Billing</a></li>
+    <li><span class="material-symbols-outlined">bar_chart</span><a href="reports.html">Reports</a></li>
+    <li><span class="material-symbols-outlined">smart_toy</span><a href="chatbot.html">Chatbot</a></li>
+
+    <hr>
+
+    <li><span class="material-symbols-outlined">settings</span><a href="#">Settings</a></li>
+    <li class="logout-link" id="logoutBtn">
+  <span class="material-symbols-outlined">logout</span>
+  <a href="#">Logout</a>
+</li>
+  </ul>
+</aside>
+
+<!-- MAIN -->
+<main class="main-content">
+
+  <!-- TOP BAR -->
+  <div class="top-box">
+
+    <!-- HEADER -->
+    <div class="appointment-header">
+      <div class="title-section">
+        <h2>Pets & Owners</h2>
+        <p class="sub-text">Manage your clinic's animal patients</p>
+      </div>
+    </div>
+
+    
+
+    <!-- CONTROLS -->
+    <div class="top-controls">
+      <div class="theme-toggle" onclick="toggleTheme()">
+        <span class="material-symbols-outlined" id="themeIcon">dark_mode</span>
+      </div>
+      <div id="date" class="date-box"></div>
+    </div>
+
+  </div>
+  <!-- ACTION BAR -->
+    <div class="appointment-actions">
+      <input type="text" id="searchPet" placeholder="Search pets..." class="search-bar" onkeyup="searchPet()">
+      <button class="add-btn" onclick="openPetPopup()">+ Add Pet</button>
+    </div>
+
+    <!-- CARDS -->
+    <div id="petCards"></div>
+
+</main>
+
+<!-- POPUP -->
+<div id="petPopup" class="popup-overlay">
+  <div class="popup-box">
+
+    <div class="popup-header">
+      <h2>Add Pet</h2>
+      <span class="close-btn" onclick="closePetPopup()">✖</span>
+    </div>
+
+    <form id="petForm" class="form-grid">
+
+      <input type="text" id="petName" placeholder="Pet Name *" required>
+      <input type="text" id="species" placeholder="Species *" required>
+      <input type="text" id="breed" placeholder="Breed *" required>
+
+      <select id="gender" required>
+        <option value="">Select Gender *</option>
+        <option>Male</option>
+        <option>Female</option>
+      </select>
+
+      <div class="row">
+        <input type="number" id="age" min="1" step="1" placeholder="Age *" required 
+       oninput="this.value = this.value.replace(/[^0-9]/g,'');">
+        <input type="number" id="weight" min="0.1" step="0.1" placeholder="Weight *" required>
+      </div>
+
+      <input type="text" id="color" placeholder="Color *" required>
+
+      <input type="text" id="ownerName" placeholder="Owner Name *" required>
+      <input 
+  type="text" 
+  id="phone" 
+  placeholder="Enter phone number *" required 
+  maxlength="10" 
+  oninput="this.value = this.value.replace(/[^0-9]/g,'')"/>
+
+      <input type="email" id="email" placeholder="Email (optional)">
+      <input type="text" id="address" placeholder="Address (optional)">
+
+      <div class="form-buttons">
+        <button type="button" onclick="closePetPopup()">Cancel</button>
+        <button type="submit" class="btn-save">Save</button>
+      </div>
+
+    </form>
+  </div>
+</div>
+
+<script src="dashboard.js"></script>
+<script src="script.js"></script>
+<script type="module" src="firebase-init.js"></script>
+<script type="module" src="shared-data.js"></script>
+
+<script>
+const petForm = document.getElementById("petForm");
+
+petForm.addEventListener("submit", function(e){
+  const ageInput = document.getElementById("age");
+  const weightInput = document.getElementById("weight");
+
+  // Parse values
+  const age = parseInt(ageInput.value);
+  const weight = parseFloat(weightInput.value);
+
+  // Validate age
+  if(isNaN(age) || age <= 0 || !Number.isInteger(age)){
+    alert("Please enter a valid positive integer for Age.");
+    ageInput.focus();
+    e.preventDefault();
+    return;
+  }
+
+  // Validate weight
+  if(isNaN(weight) || weight <= 0){
+    alert("Please enter a valid positive number for Weight.");
+    weightInput.focus();
+    e.preventDefault();
+    return;
+  }
+
+  // Form can submit normally here
+});
+</script>
+
+<div id="petDetailPopup" class="popup">
+  <div class="popup-content">
+    <span class="close-btn" onclick="closePetDetail()">&times;</span>
+    <div id="petDetailContent"></div>
+  </div>
+</div>
+<script>
+function confirmLogout(event) {
+  event.preventDefault();
+  if(confirm("Are you sure you want to logout?")){
+    alert("Logged out successfully!");
+    window.location.href="index.html";
+  }
+}
+
+document.addEventListener('DOMContentLoaded', ()=>{
+  const logoutBtn = document.getElementById('logoutBtn');
+  if(logoutBtn) logoutBtn.addEventListener('click', confirmLogout);
+});
+</script>
+<script src="dashboard.js"></script>
+</body>
+</html>

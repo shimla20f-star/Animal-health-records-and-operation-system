@@ -1,0 +1,354 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: Arial, sans-serif;
+}
+
+body {
+    background: #a9b4c2;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+}
+
+/* MAIN CONTAINER */
+.container {
+    display: flex;
+    width: 900px;
+    height: 600px;
+    background: #fff;
+    border-radius: 20px;
+    overflow: hidden;
+    box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+}
+
+/* LEFT SIDE */
+.left {
+    width: 50%;
+    position: relative;
+}
+
+.left img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.overlay {
+    position: absolute;
+    bottom: 0;
+    width: 100%;
+    padding: 20px;
+    background: rgba(63, 81, 181, 0.7); /* semi-transparent blue */
+    color: white;
+    z-index: 2;
+    text-align: left; /* Align text to the left */
+}
+
+.welcome-text {
+    font-size: 16px;
+    font-weight: normal;
+    margin: 0 0 5px 0;
+    text-align: center;
+}
+
+/* Main title - bold */
+.main-title {
+    font-size: 24px;
+    font-weight: bold;
+    margin: 0 0 10px 0;
+    line-height: 1.2;
+}
+
+.highlighted-part {
+    display: block;
+    text-align: center;
+    font-weight: bold;
+    font-size: 26px;
+    margin-top: 0;       /* remove extra top margin */
+    line-height: 1.5;    /* adjust spacing to reduce gap */
+}
+
+/* First line slightly right */
+.first-line {
+    display: block;
+    text-align: center;
+    font-weight: bold;
+    font-size: 26px;
+    margin-left: 20px; 
+    margin-bottom: 0; /* adjust this value to move right */
+}
+
+/* Second line centered */
+
+
+/* Sub-text - smaller description */
+.sub-text {
+    font-size: 14px;
+    font-weight: normal;
+    line-height: 1.4;
+    margin: 0;
+}
+
+/* RIGHT SIDE */
+.right {
+    width: 50%;
+    background: #f5f5f5;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.login-box {
+    width: 280px;
+}
+
+.login-box h2 {
+    margin-bottom: 10px;
+}
+
+.login-box p {
+    margin-bottom: 20px;
+    color: gray;
+}
+
+.login-box label {
+    display: block;
+    margin-top: 10px;
+}
+
+.login-box input {
+    width: 100%;
+    padding: 10px;
+    margin-top: 5px;
+    border: 1px solid #ccc;
+    border-radius: 5px;
+}
+
+/* PASSWORD */
+.password-box {
+    position: relative;
+}
+
+.password-box span {
+    position: absolute;
+    right: 10px;
+    top: 10px;
+    cursor: pointer;
+}
+
+/* OPTIONS */
+.options {
+    margin-top: 10px;
+}
+
+/* BUTTON */
+button {
+    width: 100%;
+    padding: 10px;
+    margin-top: 20px;
+    background: #3f51b5;
+    color: white;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+}
+
+button:hover {
+    background: #2c3e9e;
+}
+
+.vet-animation {
+    font-size: 80px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100%;
+    animation: float 2s ease-in-out infinite;
+}
+
+/* Floating animation */
+@keyframes float {
+    0% { transform: translateY(0); }
+    50% { transform: translateY(-20px); }
+    100% { transform: translateY(0); }
+}
+
+
+.vet-video {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    position: absolute;
+    top: 0;
+    left: 0;
+    z-index: 1;
+}
+
+.left .overlay {
+    position: absolute;
+    bottom: 0;
+    background: rgba(63, 81, 181, 0.7); /* semi-transparent overlay */
+    color: white;
+    width: 100%;
+    padding: 20px;
+    z-index: 2; /* on top of video */
+}
+
+/* Remember Me + Forgot Password */
+.options-forget {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 15px;
+    font-size: 14px;
+    width: 100%;
+}
+
+.options-forget label {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    cursor: pointer;
+}
+
+.options-forget input[type="checkbox"] {
+    accent-color: #3f51b5; /* checkbox color */
+    width: 15px;
+    height: 15px;
+}
+
+.options-forget a.forgot-password {
+    text-decoration: none;
+    color: #3f51b5;
+    font-size: 14px;
+}
+
+.options-forget a.forgot-password:hover {
+    text-decoration: underline;
+}
+
+/* Register / Sign Up Link */
+.register-link {
+    margin-top: 20px;
+    text-align: center;
+    font-size: 14px;
+}
+
+.register-link a {
+    color: #3f51b5;
+    text-decoration: none;
+    font-weight: 500;
+}
+
+.register-link a:hover {
+    text-decoration: underline;
+}
+
+
+
+
+
+
+/* PAGE SLIDE ANIMATION */
+.slide-in {
+    animation: slideIn 0.9s ease forwards;
+}
+
+.slide-out {
+    animation: slideOut 0.9s ease forwards;
+}
+
+@keyframes slideIn {
+    from {
+        transform: translateX(-100%); /* from animation side */
+        opacity: 0;
+    }
+    to {
+        transform: translateX(0);
+        opacity: 1;
+    }
+}
+
+@keyframes slideOut {
+    from {
+        transform: translateX(0);
+        opacity: 1;
+    }
+    to {
+        transform: translateX(100%);
+        opacity: 0;
+    }
+}
+
+
+
+
+
+
+
+/* LEFT → RIGHT (already you have) */
+.slide-in-left {
+    animation: slideInLeft 0.9s ease forwards;
+}
+
+@keyframes slideInLeft {
+    from {
+        transform: translateX(-100%);
+        opacity: 0;
+    }
+    to {
+        transform: translateX(0);
+        opacity: 1;
+    }
+}
+
+/* RIGHT → LEFT (NEW) */
+.slide-in-right {
+    animation: slideInRight 0.9s ease forwards;
+}
+
+@keyframes slideInRight {
+    from {
+        transform: translateX(100%);
+        opacity: 0;
+    }
+    to {
+        transform: translateX(0);
+        opacity: 1;
+    }
+}
+
+/* EXIT LEFT */
+.slide-out-left {
+    animation: slideOutLeft 0.9s ease forwards;
+}
+
+@keyframes slideOutLeft {
+    from {
+        transform: translateX(0);
+        opacity: 1;
+    }
+    to {
+        transform: translateX(-100%);
+        opacity: 0;
+    }
+}
+
+/* EXIT RIGHT */
+.slide-out-right {
+    animation: slideOutRight 0.9s ease forwards;
+}
+
+@keyframes slideOutRight {
+    from {
+        transform: translateX(0);
+        opacity: 1;
+    }
+    to {
+        transform: translateX(100%);
+        opacity: 0;
+    }
+}

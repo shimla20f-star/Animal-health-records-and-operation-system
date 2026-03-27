@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Chatbot</title>
+
+  <link rel="stylesheet" href="dashboard.css">
+
+  <!-- Icons -->
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined">
+</head>
+
+<body>
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="logo">
+      <img src="7a6f867d646ae952da35b16d518153cd.jpg" alt="logo">
+      <h2>ARAOS</h2>
+    </div>
+
+    <!-- 🔍 SEARCH -->
+    <input type="text" placeholder="Search..." class="search-box">
+
+    <ul class="links">
+  <h4>Main Menu</h4>
+
+  <li>
+    <span class="material-symbols-outlined">dashboard</span>
+    <a href="dashboardpage.html">Dashboard</a>
+  </li>
+  <li><span class="material-symbols-outlined">pets</span><a href="petsandowners.html">Pets & Owners</a></li>
+
+  <li>
+    <span class="material-symbols-outlined">event</span>
+    <a href="appointments.html">Appointments</a>
+  </li>
+
+  <li>
+    <span class="material-symbols-outlined">medical_information</span>
+    <a href="medicalrecords.html">Medical Records</a>
+  </li>
+  <li><span class="material-symbols-outlined">badge</span>
+      <a href="consultants.html">Consultants</a>
+  </li>
+
+  <li>
+    <span class="material-symbols-outlined">inventory_2</span>
+    <a href="inventory.html">Inventory</a>
+  </li>
+
+  <li>
+    <span class="material-symbols-outlined">receipt_long</span>
+    <a href="billing.html">Billing</a>
+  </li>
+
+  <li>
+    <span class="material-symbols-outlined">bar_chart</span>
+    <a href="reports.html">Reports</a>
+  </li>
+
+  <li>
+    <span class="material-symbols-outlined">smart_toy</span>
+    <a href="chatbot.html">Chatbot</a>
+  </li>
+
+  <hr>
+
+  
+
+  <li>
+    <span class="material-symbols-outlined">settings</span>
+    <a href="settings.html">Settings</a>
+  </li>
+
+  <li class="logout-link" id="logoutBtn">
+  <span class="material-symbols-outlined">logout</span>
+  <a href="#">Logout</a>
+</li>
+</ul>
+  </aside>
+
+  <!-- MAIN CONTENT -->
+  <main class="main-content">
+
+  <div class="top-box">
+    <div class="appointment-header">
+      <div class="title-section">
+        <h2>Chatbot</h2>
+        <p class="sub-text">AI helper for quick queries</p>
+      </div>
+    </div>
+    <div class="top-controls">
+      <div class="theme-toggle" onclick="toggleTheme()">
+        <span class="material-symbols-outlined" id="themeIcon">dark_mode</span>
+      </div>
+      <div id="date" class="date-box"></div>
+    </div>
+  </div>
+    <!-- CHATBOT BUTTON -->
+<div class="chatbot-btn" onclick="toggleChatbot()">
+  <span class="material-symbols-outlined">smart_toy</span>
+</div>
+
+<!-- CHATBOT BOX -->
+<div class="chatbot-container" id="chatbot">
+  <div class="chat-header">
+    <span>Vet Assistant</span>
+    <span class="material-symbols-outlined close-btn" onclick="toggleChatbot()">close</span>
+  </div>
+
+  <div class="chat-body" id="chatBody">
+    <p class="bot-msg">Hello! I can help with animal care, medicines, and inventory.</p>
+  </div>
+
+  <div class="chat-footer">
+    <input type="text" id="userInput" placeholder="Ask something..." onkeypress="handleKey(event)">
+    <button onclick="sendMessage()">Send</button>
+  </div>
+</div>
+
+   
+
+      
+
+      <!-- CONTROLS -->
+      <div class="top-controls">
+
+
+  <!-- RIGHT: DATE -->
+  <div id="date" class="date-box"></div>
+
+</div>
+
+    </div>
+
+    
+
+    
+
+  </main>
+  <script>
+function confirmLogout(event) {
+  event.preventDefault();
+  if(confirm("Are you sure you want to logout?")){
+    alert("Logged out successfully!");
+    window.location.href="index.html";
+  }
+}
+
+document.addEventListener('DOMContentLoaded', ()=>{
+  const logoutBtn = document.getElementById('logoutBtn');
+  if(logoutBtn) logoutBtn.addEventListener('click', confirmLogout);
+});
+</script>
+  <script src="dashboard.js"></script>
+  <script src="script.js"></script>
+  <script type="module" src="firebase-init.js"></script>
+<script type="module" src="shared-data.js"></script>
+
+</body>
+</html>

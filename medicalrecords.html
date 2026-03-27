@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Medical Records</title>
+  <link rel="stylesheet" href="dashboard.css">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined">
+  <style>
+    /* ====================== CARD STYLING ====================== */
+
+    /* REPORT DETAIL POPUP NEAT LAYOUT */
+
+    /* OK button for details popup - same as Pets & Owners */
+.ok-btn {
+  background: #28a745;  /* same green as edit buttons */
+  color: white;
+  border: none;
+  border-radius: 5px;
+  padding: 6px 12px;
+  cursor: pointer;
+  font-weight: bold;
+  margin-top: 10px;
+  width: 100px; /* optional: same width for consistency */
+}
+.ok-btn:hover {
+  background: #218838; /* slightly darker on hover */
+}
+#reportDetailBody {
+  display: grid;
+  grid-template-columns: 1fr 1fr; /* two columns */
+  gap: 10px 20px;
+}
+
+#reportDetailBody .detail-item {
+  display: flex;
+  flex-direction: column;
+}
+
+#reportDetailBody .detail-item label {
+  font-weight: bold;
+  margin-bottom: 3px;
+  color: #333;
+}
+
+#reportDetailBody .detail-item span {
+  background: #f5f5f5;
+  padding: 5px 8px;
+  border-radius: 5px;
+}
+    #medicalRecordCards {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 15px;
+      margin-top: 15px;
+    }
+    .medical-card {
+      background: #fff;
+      backdrop-filter: blur(10px);
+      padding: 15px;
+      border-radius: 15px;
+      width: 250px;
+      cursor: pointer;
+      position: relative;
+    }
+    .medical-card h3 {
+      margin: 5px 0;
+    }
+    .edit-btn, .delete-btn {
+      padding: 4px 8px;
+      margin: 2px;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+    .edit-btn { background: #28a745; color: white; }
+    .delete-btn { background: #dc3545; color: white; }
+
+    /* POPUP FORM */
+    .popup-overlay {
+      display: none;
+      position: fixed;
+      top:0; left:0; width:100%; height:100%;
+      background: rgba(0,0,0,0.5);
+      justify-content: center;
+      align-items: center;
+      z-index: 1000;
+    }
+    .popup-box {
+      background: white;
+      padding: 20px;
+      border-radius: 15px;
+      width: 450px;
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+    .popup-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .popup-header .close-btn { cursor: pointer; }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+      margin-top: 10px;
+    }
+    .form-grid input, .form-grid select, .form-grid textarea {
+      padding: 8px;
+      border-radius: 8px;
+      border: 1px solid #ccc;
+      width: 100%;
+    }
+    .form-buttons {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 10px;
+    }
+    textarea { resize: vertical; min-height: 50px; }
+  </style>
+</head>
+<body>
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="logo">
+      <img src="7a6f867d646ae952da35b16d518153cd.jpg" alt="logo">
+      <h2>ARAOS</h2>
+    </div>
+    <input type="text" placeholder="Search..." class="search-box">
+    <ul class="links">
+      <h4>Main Menu</h4>
+      <li><span class="material-symbols-outlined">dashboard</span><a href="dashboardpage.html">Dashboard</a></li>
+      <li><span class="material-symbols-outlined">pets</span><a href="petsandowners.html">Pets & Owners</a></li>
+      <li><span class="material-symbols-outlined">event</span><a href="appointments.html">Appointments</a></li>
+      <li><span class="material-symbols-outlined">medical_information</span><a href="medicalrecords.html">Medical Records</a></li>
+      <li><span class="material-symbols-outlined">badge</span><a href="consultants.html">Consultants</a></li>
+      <li><span class="material-symbols-outlined">inventory_2</span><a href="inventory.html">Inventory</a></li>
+      <li><span class="material-symbols-outlined">receipt_long</span><a href="billing.html">Billing</a></li>
+      <li><span class="material-symbols-outlined">bar_chart</span><a href="reports.html">Reports</a></li>
+      <li><span class="material-symbols-outlined">smart_toy</span><a href="chatbot.html">Chatbot</a></li>
+      <hr>
+      <li><span class="material-symbols-outlined">settings</span><a href="settings.html">Settings</a></li>
+      <li class="logout-link" id="logoutBtn">
+  <span class="material-symbols-outlined">logout</span>
+  <a href="#">Logout</a>
+</li>
+    </ul>
+  </aside>
+
+  <!-- MAIN CONTENT -->
+  <main class="main-content">
+    <!-- TOP BOX -->
+    <div class="top-box">
+      <div class="appointment-header">
+        <div class="title-section">
+          <h2>Medical Records</h2>
+          <p class="sub-text">Manage pet medical records</p>
+        </div>
+      </div>
+      <div class="top-controls">
+        <div class="theme-toggle" onclick="toggleTheme()">
+          <span class="material-symbols-outlined" id="themeIcon">dark_mode</span>
+        </div>
+        <div id="dateTime" class="date-box"></div> <!-- live date & time -->
+      </div>
+    </div>
+
+    <!-- ACTION BAR -->
+    <div class="appointment-actions">
+      <input type="text" id="searchRecords" placeholder="Search medical records..." class="search-bar">
+      <button class="add-btn" onclick="openRecordPopup()">+ Add Record</button>
+    </div>
+
+    <!-- RECORD CARDS -->
+    <div id="medicalRecordCards"></div>
+  </main>
+
+  <!-- POPUP FORM -->
+  <div id="recordPopup" class="popup-overlay">
+    <div class="popup-box">
+      <div class="popup-header">
+        <h2>Add Medical Record</h2>
+        <span class="close-btn" onclick="closeRecordPopup()">✖</span>
+      </div>
+
+      <form id="recordForm" class="form-grid">
+        <label>Owner Name *</label>
+        <select id="ownerName" required>
+          <option value="">Select Owner</option>
+        </select>
+
+        <label>Pet Name *</label>
+        <select id="petName" required>
+          <option value="">Select Pet</option>
+        </select>
+
+        <label>Visit Date *</label>
+        <input type="date" id="visitDate" required>
+
+        <label>Symptoms</label>
+        <textarea id="symptoms"></textarea>
+
+        <label>Diagnosis</label>
+        <textarea id="diagnosis"></textarea>
+
+        <label>Treatment Given</label>
+        <textarea id="treatment"></textarea>
+
+        <label>Medications Prescribed</label>
+        <textarea id="medications"></textarea>
+
+        <label>Vaccination Details</label>
+        <textarea id="vaccinations"></textarea>
+
+        <label>Allergies</label>
+        <textarea id="allergies"></textarea>
+
+        <label>Notes</label>
+        <textarea id="notes"></textarea>
+
+        <div class="form-buttons">
+          <button type="button" onclick="closeRecordPopup()">Cancel</button>
+          <button type="submit" class="btn-save">Save</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- DETAILS POPUP -->
+  <!-- DETAILS POPUP -->
+<div id="recordDetailPopup" class="popup-overlay">
+  <div class="popup-box">
+    <div class="popup-header">
+      <h2>Medical Record Details</h2>
+      <span class="close-btn" onclick="document.getElementById('recordDetailPopup').style.display='none'">✖</span>
+    </div>
+    <div id="recordDetailContent" class="form-grid"></div>
+  </div>
+</div>
+  </div>
+
+  <!-- ======================== SCRIPT ======================== -->
+  <script>
+    // ======================== Live Date & Time ========================
+    function updateDateTime() {
+      const now = new Date();
+      const options = { weekday: 'short', year: 'numeric', month: 'short', day: 'numeric' };
+      const dateStr = now.toLocaleDateString(undefined, options);
+      const timeStr = now.toLocaleTimeString(undefined, {hour12: false});
+      document.getElementById("dateTime").textContent = `${dateStr} | ${timeStr}`;
+    }
+    updateDateTime();
+    setInterval(updateDateTime, 1000);
+
+    // ======================== Records Management ========================
+    let medicalRecords = JSON.parse(localStorage.getItem("medicalRecords")) || [];
+    let recordEditIndex = null;
+
+    function openRecordPopup() { document.getElementById("recordPopup").style.display = "flex"; }
+    function closeRecordPopup() {
+      document.getElementById("recordPopup").style.display = "none";
+      document.getElementById("recordForm").reset();
+      recordEditIndex = null;
+    }
+
+    // Populate Owner & Pet dropdowns from petsandowners
+    function populateOwnerPetDropdowns() {
+      const owners = JSON.parse(localStorage.getItem("pets")) || [];
+      const ownerSelect = document.getElementById("ownerName");
+      ownerSelect.innerHTML = '<option value="">Select Owner</option>';
+      owners.forEach(o => {
+        if(!ownerSelect.querySelector(`option[value="${o.ownerName}"]`)){
+          const opt = document.createElement("option");
+          opt.value = o.ownerName;
+          opt.textContent = o.ownerName;
+          ownerSelect.appendChild(opt);
+        }
+      });
+
+      const petSelect = document.getElementById("petName");
+      petSelect.innerHTML = '<option value="">Select Pet</option>';
+      owners.forEach(o => {
+        if(!petSelect.querySelector(`option[value="${o.petName}"]`)){
+          const opt = document.createElement("option");
+          opt.value = o.petName;
+          opt.textContent = o.petName;
+          petSelect.appendChild(opt);
+        }
+      });
+    }
+
+    // Save record
+    const recordForm = document.getElementById("recordForm");
+    recordForm.addEventListener("submit", function(e) {
+      e.preventDefault();
+      const record = {
+        owner: document.getElementById("ownerName").value,
+        pet: document.getElementById("petName").value,
+        visitDate: document.getElementById("visitDate").value,
+        symptoms: document.getElementById("symptoms").value,
+        diagnosis: document.getElementById("diagnosis").value,
+        treatment: document.getElementById("treatment").value,
+        medications: document.getElementById("medications").value,
+        vaccinations: document.getElementById("vaccinations").value,
+        allergies: document.getElementById("allergies").value,
+        notes: document.getElementById("notes").value
+      };
+      if(recordEditIndex!==null) medicalRecords[recordEditIndex]=record;
+      else medicalRecords.push(record);
+
+      localStorage.setItem("medicalRecords", JSON.stringify(medicalRecords));
+      renderMedicalRecords();
+      closeRecordPopup();
+    });
+
+    // Render cards
+    const medicalRecordCards = document.getElementById("medicalRecordCards");
+    function renderMedicalRecords() {
+      medicalRecordCards.innerHTML = "";
+      medicalRecords.forEach((r,index) => {
+        const card = document.createElement("div");
+        card.className = "medical-card";
+        card.innerHTML = `
+          <h3>${r.pet} (${r.owner})</h3>
+          <p><strong>Visit:</strong> ${r.visitDate}</p>
+          <button class="edit-btn" onclick="editRecord(${index});event.stopPropagation()">Edit</button>
+          <button class="delete-btn" onclick="deleteRecord(${index});event.stopPropagation()">Delete</button>
+        `;
+        card.addEventListener("click", () => showRecordDetails(r));
+        medicalRecordCards.appendChild(card);
+      });
+    }
+
+    function editRecord(index) {
+      const r = medicalRecords[index];
+      recordEditIndex = index;
+      openRecordPopup();
+      document.getElementById("ownerName").value = r.owner;
+      document.getElementById("petName").value = r.pet;
+      document.getElementById("visitDate").value = r.visitDate;
+      document.getElementById("symptoms").value = r.symptoms;
+      document.getElementById("diagnosis").value = r.diagnosis;
+      document.getElementById("treatment").value = r.treatment;
+      document.getElementById("medications").value = r.medications;
+      document.getElementById("vaccinations").value = r.vaccinations;
+      document.getElementById("allergies").value = r.allergies;
+      document.getElementById("notes").value = r.notes;
+    }
+
+    function deleteRecord(index) {
+      if(confirm("Delete this record?")) {
+        medicalRecords.splice(index,1);
+        localStorage.setItem("medicalRecords", JSON.stringify(medicalRecords));
+        renderMedicalRecords();
+      }
+    }
+
+    function showRecordDetails(r) {
+  const popup = document.getElementById("recordDetailPopup");
+  const content = document.getElementById("recordDetailContent");
+  content.innerHTML = `
+    <h2>${r.pet} (${r.owner})</h2>
+    <p><strong>Visit Date:</strong> ${r.visitDate}</p>
+    <p><strong>Symptoms:</strong> ${r.symptoms || '-'}</p>
+    <p><strong>Diagnosis:</strong> ${r.diagnosis || '-'}</p>
+    <p><strong>Treatment Given:</strong> ${r.treatment || '-'}</p>
+    <p><strong>Medications Prescribed:</strong> ${r.medications || '-'}</p>
+    <p><strong>Vaccinations:</strong> ${r.vaccinations || '-'}</p>
+    <p><strong>Allergies:</strong> ${r.allergies || '-'}</p>
+    <p><strong>Notes:</strong> ${r.notes || '-'}</p>
+    <button class="ok-btn" onclick="document.getElementById('recordDetailPopup').style.display='none'">OK</button>
+  `;
+  popup.style.display = "flex";
+}
+
+    // Search filter
+    document.getElementById("searchRecords").addEventListener("input", function(){
+      const term = this.value.toLowerCase();
+      document.querySelectorAll(".medical-card").forEach(card=>{
+        card.style.display = card.innerText.toLowerCase().includes(term) ? "block" : "none";
+      });
+    });
+
+    // INITIAL LOAD
+    populateOwnerPetDropdowns();
+    renderMedicalRecords();
+  </script>
+  <script>
+  // ======================== Populate Owner → Pet dropdown ========================
+  function populateOwnerPetDropdowns() {
+    const ownersData = JSON.parse(localStorage.getItem("pets")) || [];
+    const ownerSelect = document.getElementById("ownerName");
+    const petSelect = document.getElementById("petName");
+
+    // Populate Owners
+    ownerSelect.innerHTML = '<option value="">Select Owner</option>';
+    const uniqueOwners = [...new Set(ownersData.map(p => p.ownerName))];
+    uniqueOwners.forEach(owner => {
+      const opt = document.createElement("option");
+      opt.value = owner;
+      opt.textContent = owner;
+      ownerSelect.appendChild(opt);
+    });
+
+    // Clear Pet dropdown initially
+    petSelect.innerHTML = '<option value="">Select Pet</option>';
+
+    // When owner changes, filter pets
+    ownerSelect.addEventListener("change", function() {
+      const selectedOwner = this.value;
+      petSelect.innerHTML = '<option value="">Select Pet</option>'; // reset
+      ownersData
+        .filter(p => p.ownerName === selectedOwner)
+        .forEach(pet => {
+          const opt = document.createElement("option");
+          opt.value = pet.petName;
+          opt.textContent = pet.petName;
+          petSelect.appendChild(opt);
+        });
+    });
+  }
+
+  // Call it on page load
+  populateOwnerPetDropdowns();
+</script>
+<script>
+function confirmLogout(event) {
+  event.preventDefault();
+  if(confirm("Are you sure you want to logout?")){
+    alert("Logged out successfully!");
+    window.location.href="index.html";
+  }
+}
+
+document.addEventListener('DOMContentLoaded', ()=>{
+  const logoutBtn = document.getElementById('logoutBtn');
+  if(logoutBtn) logoutBtn.addEventListener('click', confirmLogout);
+});
+</script>
+<script src="dashboard.js"></script>
+<script type="module" src="firebase-init.js"></script>
+<script type="module" src="shared-data.js"></script>
+</body>
+</html>

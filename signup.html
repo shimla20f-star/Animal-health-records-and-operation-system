@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Veterinary Signup</title>
+  <link rel="stylesheet" href="login.css">
+</head>
+<body>
+
+<div class="container slide-in" id="main-container">
+
+  <!-- LEFT SIDE -->
+  <div class="left">
+    <video autoplay loop muted playsinline class="vet-video">
+      <source src="135025-760679997_medium.mp4" type="video/mp4">
+    </video>
+
+    <div class="overlay">
+      <p class="welcome-text">Welcome to</p>
+      <h2 class="main-title">
+        <span class="first-line">Animal Health Records</span><br>
+        <span class="highlighted-part">Operation System</span>
+      </h2>
+      <p class="sub-text">
+        Cloud-based, streamlined veterinary management system with centralized, user-friendly platform
+      </p>
+    </div>
+  </div>
+
+  <!-- RIGHT SIDE (Signup Form) -->
+  <div class="right">
+    <div class="login-box">
+      <h2>Sign Up</h2>
+      <p>Create your account</p>
+
+      <form id="signupForm">
+        <label>Email</label>
+        <input type="email" id="signupEmail" placeholder="Enter email" required>
+
+        <label>Password</label>
+        <input type="password" id="signupPassword" placeholder="Enter password" required>
+
+        <label>Confirm Password</label>
+        <input type="password" id="confirmPassword" placeholder="Confirm password" required>
+
+        <button type="submit" id="signupBtn">Sign Up</button>
+
+        <div class="register-link">
+          <p>Already have an account? <a href="index.html">Login</a></p>
+        </div>
+      </form>
+    </div>
+  </div>
+
+</div>
+
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/12.11.0/firebase-app.js";
+  import { getAuth, createUserWithEmailAndPassword } from "https://www.gstatic.com/firebasejs/12.11.0/firebase-auth.js";
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyCWRQiCJee83h_VcYgb66EA-it4ITkZxWk",
+    authDomain: "veterinarylogin.firebaseapp.com",
+    projectId: "veterinarylogin",
+    storageBucket: "veterinarylogin.firebasestorage.app",
+    messagingSenderId: "448450333210",
+    appId: "1:448450333210:web:1714195b4956e05a965fa3"
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const auth = getAuth(app);
+
+  const signupForm = document.getElementById('signupForm');
+
+  signupForm.addEventListener('submit', async (e) => {
+    e.preventDefault();
+
+    const email = document.getElementById('signupEmail').value.trim();
+    const password = document.getElementById('signupPassword').value.trim();
+    const confirmPassword = document.getElementById('confirmPassword').value.trim();
+
+    if(password !== confirmPassword) return alert("Passwords do not match!");
+
+    try {
+      const userCredential = await createUserWithEmailAndPassword(auth, email, password);
+      alert("Signup Successful! Welcome " + userCredential.user.email);
+      window.location.href = "index.html"; // redirect to login
+    } catch (error) {
+      alert("Signup failed: " + error.message);
+    }
+  });
+</script>
+
+</body>
+</html>

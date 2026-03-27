@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Consultants</title>
+  <link rel="stylesheet" href="dashboard.css">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined">
+  <style>
+    /* CONSULTANT DETAIL POPUP NEAT STYLE */
+#consultantDetailPopup .popup-box {
+  width: 450px;
+  padding: 20px;
+  border-radius: 15px;
+  background: #fff;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+
+#consultantDetailPopup h2 {
+  margin: 0;
+  font-size: 24px;
+  text-align: center;
+}
+
+.detail-row {
+  display: flex;
+  justify-content: space-between;
+  width: 100%;
+  padding: 5px 0;
+  border-bottom: 1px solid #eee;
+}
+
+.detail-row strong { color: #555; }
+
+#consultantDetailPopup img {
+  width: 100px;
+  height: 100px;
+  border-radius: 50%;
+  object-fit: cover;
+  margin: 10px 0;
+}
+
+#consultantDetailPopup button {
+  padding: 8px 16px;
+  background: #007bff;
+  color: white;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  margin-top: 10px;
+}
+
+#consultantDetailPopup button:hover {
+  background: #0056b3;
+}
+    /* CARDS */
+    #consultantCards {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 15px;
+      margin-top: 15px;
+    }
+    .consultant-card {
+      background: #fff;
+      backdrop-filter: blur(10px);
+      padding: 15px;
+      border-radius: 15px;
+      width: 200px;
+      text-align: center;
+      cursor: pointer;
+      position: relative;
+    }
+    .consultant-card img {
+      width: 80px;
+      height: 80px;
+      border-radius: 50%;
+      object-fit: cover;
+    }
+    .edit-btn, .delete-btn {
+      padding: 4px 8px;
+      margin: 2px;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+    .edit-btn { background: #28a745; color: white; }
+    .delete-btn { background: #dc3545; color: white; }
+
+    /* POPUP */
+    .popup-overlay {
+      display: none;
+      position: fixed;
+      top:0; left:0; width:100%; height:100%;
+      background: rgba(0,0,0,0.5);
+      justify-content: center;
+      align-items: center;
+      z-index: 1000;
+    }
+    .popup-box {
+      background: white;
+      padding: 20px;
+      border-radius: 15px;
+      width: 450px;
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+    .popup-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .popup-header .close-btn { cursor: pointer; }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+      margin-top: 10px;
+    }
+    .form-grid input, .form-grid select {
+      padding: 8px;
+      border-radius: 8px;
+      border: 1px solid #ccc;
+      width: 100%;
+    }
+    .form-buttons {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 10px;
+    }
+    .preview-img {
+      width: 80px;
+      height: 80px;
+      border-radius: 50%;
+      display: none;
+      margin-top: 10px;
+      object-fit: cover;
+    }
+
+    /* DAYS & TIMES */
+    .day-btn, .time-btn {
+      padding: 5px 10px;
+      border-radius: 8px;
+      border: 1px solid #007bff;
+      background: white;
+      cursor: pointer;
+      margin: 2px;
+    }
+    .day-btn.active, .time-btn.active { background: #007bff; color: white; }
+  </style>
+</head>
+<body>
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="logo">
+      <img src="7a6f867d646ae952da35b16d518153cd.jpg">
+      <h2>ARAOS</h2>
+    </div>
+    <input type="text" placeholder="Search..." class="search-box">
+    <ul class="links">
+      <h4>Main Menu</h4>
+      <li><span class="material-symbols-outlined">dashboard</span><a href="dashboardpage.html">Dashboard</a></li>
+      <li><span class="material-symbols-outlined">pets</span><a href="petsandowners.html">Pets & Owners</a></li>
+      <li><span class="material-symbols-outlined">event</span><a href="appointments.html">Appointments</a></li>
+      <li><span class="material-symbols-outlined">medical_information</span><a href="medicalrecords.html">Medical Records</a></li>
+      <li><span class="material-symbols-outlined">badge</span><a href="consultants.html">Consultants</a></li>
+      <li><span class="material-symbols-outlined">inventory_2</span><a href="inventory.html">Inventory</a></li>
+      <li><span class="material-symbols-outlined">receipt_long</span><a href="billing.html">Billing</a></li>
+      <li><span class="material-symbols-outlined">bar_chart</span><a href="reports.html">Reports</a></li>
+      <li><span class="material-symbols-outlined">smart_toy</span><a href="chatbot.html">Chatbot</a></li>
+      <hr>
+      <li><span class="material-symbols-outlined">settings</span><a href="settings.html">Settings</a></li>
+      <li class="logout-link" id="logoutBtn">
+  <span class="material-symbols-outlined">logout</span>
+  <a href="#">Logout</a>
+</li>
+    </ul>
+  </aside>
+
+  <!-- MAIN -->
+  <main class="main-content">
+    <div class="top-box">
+      <div class="appointment-header">
+        <div class="title-section">
+          <h2>Consultants</h2>
+          <p class="sub-text">Manage consultants' details</p>
+        </div>
+      </div>
+      <div class="top-controls">
+  <div class="theme-toggle" onclick="toggleTheme()">
+    <span class="material-symbols-outlined" id="themeIcon">dark_mode</span>
+  </div>
+  <div id="dateTime" class="date-box"></div> <!-- live date & time -->
+</div>
+    </div>
+
+    <div class="appointment-actions">
+      <input type="text" id="searchConsultant" placeholder="Search consultants..." class="search-bar" onkeyup="searchConsultant()">
+      <button class="add-btn" onclick="openConsultantPopup()">+ Add Consultant</button>
+    </div>
+
+    <!-- CARDS -->
+    <div id="consultantCards"></div>
+  </main>
+
+  <!-- POPUP -->
+  <div id="consultantPopup" class="popup-overlay">
+    <div class="popup-box">
+      <div class="popup-header">
+        <h2>Add Consultant</h2>
+        <span class="close-btn" onclick="closeConsultantPopup()">✖</span>
+      </div>
+
+      <form id="consultantForm" class="form-grid">
+        <label>Full Name *</label>
+        <input type="text" id="conName" required>
+
+        <label>Consultant ID *</label>
+        <input type="text" id="conId" required>
+
+        <label>Qualification *</label>
+        <select id="conQualification" required>
+          <option value="">Select Qualification</option>
+          <option>Bachelor of Veterinary Science</option>
+          <option>Doctor of Veterinary Medicine</option>
+          <option>Master in Veterinary Surgery</option>
+          <option>PhD in Veterinary Science</option>
+        </select>
+
+        <label>Specialization *</label>
+        <select id="conSpecialization" required>
+          <option value="">Select</option>
+          <option>Veterinary Surgeon</option>
+          <option>General Vet</option>
+          <option>Dermatology</option>
+          <option>Surgery</option>
+        </select>
+
+        <label>Phone *</label>
+        <input type="text" id="conPhone" placeholder="Enter phone number *" required maxlength="10" oninput="this.value = this.value.replace(/[^0-9]/g,'')"/>
+
+        <label>Email</label>
+        <input type="email" id="conEmail">
+
+        <label>Address</label>
+        <input type="text" id="conAddress">
+
+        <label>Experience (years) *</label>
+        <input type="number" id="conExperience" min="0" max="50">
+
+        <label>Available Days *</label>
+        <div id="dayButtons">
+          <button type="button" class="day-btn">Mon</button>
+          <button type="button" class="day-btn">Tue</button>
+          <button type="button" class="day-btn">Wed</button>
+          <button type="button" class="day-btn">Thu</button>
+          <button type="button" class="day-btn">Fri</button>
+          <button type="button" class="day-btn">Sat</button>
+          <button type="button" class="day-btn">Sun</button>
+        </div>
+
+        <label>Available Time *</label>
+        <div id="timeButtons">
+          <button type="button" class="time-btn">9AM-11AM</button>
+          <button type="button" class="time-btn">11AM-1PM</button>
+          <button type="button" class="time-btn">2PM-4PM</button>
+          <button type="button" class="time-btn">4PM-6PM</button>
+        </div>
+
+        <label>Consultation Type</label>
+        <select id="conType">
+          <option value="">Select Type</option>
+          <option>Online</option>
+          <option>Offline</option>
+          <option>Both</option>
+        </select>
+
+        <label>Profile Photo *</label>
+        <input type="file" id="conPhoto" accept="image/*" onchange="previewImage(event)" required>
+        <img id="preview" class="preview-img">
+
+        <div class="form-buttons">
+          <button type="button" onclick="closeConsultantPopup()">Cancel</button>
+          <button type="submit" class="btn-save">Save</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- DETAILS POPUP -->
+  <div id="consultantDetailPopup" class="popup-overlay">
+    <div class="popup-box">
+      <span class="close-btn" onclick="document.getElementById('consultantDetailPopup').style.display='none'">&times;</span>
+      <div id="consultantDetailContent"></div>
+    </div>
+  </div>
+
+  <script>
+    // ======================== JS ========================
+
+    let consultants = JSON.parse(localStorage.getItem("consultants")) || [];
+    let consultantEditIndex = null;
+
+    const consultantForm = document.getElementById("consultantForm");
+    const consultantCards = document.getElementById("consultantCards");
+
+    // Open/close popup
+    function openConsultantPopup(){ document.getElementById("consultantPopup").style.display="flex"; }
+    function closeConsultantPopup(){
+      document.getElementById("consultantPopup").style.display="none";
+      consultantForm.reset();
+      consultantEditIndex=null;
+      document.getElementById("preview").style.display="none";
+      document.querySelectorAll(".day-btn").forEach(b=>b.classList.remove("active"));
+      document.querySelectorAll(".time-btn").forEach(b=>b.classList.remove("active"));
+    }
+
+    // Preview image
+    function previewImage(event){
+      const output=document.getElementById("preview");
+      output.src=URL.createObjectURL(event.target.files[0]);
+      output.style.display="block";
+    }
+
+    // Toggle Day/Time selection
+    document.querySelectorAll(".day-btn").forEach(btn=>{
+      btn.addEventListener("click",()=> btn.classList.toggle("active"));
+    });
+    document.querySelectorAll(".time-btn").forEach(btn=>{
+      btn.addEventListener("click",()=> btn.classList.toggle("active"));
+    });
+
+    // Save consultant
+    consultantForm.addEventListener("submit", function(e){
+      e.preventDefault();
+      const id = document.getElementById("conId").value.trim();
+      if(consultantEditIndex===null && consultants.some(c=>c.id===id)){
+        alert("Consultant ID already exists!");
+        return;
+      }
+
+      const photoEl = document.getElementById("preview");
+      if(photoEl.style.display!=="block"){ alert("Profile photo is mandatory!"); return; }
+
+      const consultant={
+        name: document.getElementById("conName").value,
+        id: id,
+        qualification: document.getElementById("conQualification").value,
+        specialization: document.getElementById("conSpecialization").value,
+        phone: document.getElementById("conPhone").value,
+        email: document.getElementById("conEmail").value,
+        address: document.getElementById("conAddress").value,
+        experience: document.getElementById("conExperience").value,
+        days: Array.from(document.querySelectorAll(".day-btn.active")).map(b=>b.innerText),
+        times: Array.from(document.querySelectorAll(".time-btn.active")).map(b=>b.innerText),
+        type: document.getElementById("conType").value,
+        photo: photoEl.src
+      };
+
+      if(consultantEditIndex!==null) consultants[consultantEditIndex]=consultant;
+      else consultants.push(consultant);
+
+      localStorage.setItem("consultants",JSON.stringify(consultants));
+      renderConsultants();
+      closeConsultantPopup();
+      alert("Consultant saved successfully ✅");
+    });
+
+    // Render cards
+    function renderConsultants(){
+      consultantCards.innerHTML="";
+      consultants.forEach((c,index)=>{
+        const card=document.createElement("div");
+        card.className="consultant-card";
+        card.innerHTML=`
+          <img src="${c.photo || 'https://via.placeholder.com/80'}">
+          <h3>${c.name}</h3>
+          <p>${c.specialization}</p>
+          <button class="edit-btn" onclick="editConsultant(${index});event.stopPropagation()">Edit</button>
+          <button class="delete-btn" onclick="deleteConsultant(${index});event.stopPropagation()">Delete</button>
+        `;
+        card.addEventListener("click",()=>showConsultantDetails(c));
+        consultantCards.appendChild(card);
+      });
+    }
+
+    function editConsultant(index){
+      const c = consultants[index];
+      consultantEditIndex=index;
+      openConsultantPopup();
+      document.getElementById("conName").value=c.name;
+      document.getElementById("conId").value=c.id;
+      document.getElementById("conQualification").value=c.qualification;
+      document.getElementById("conSpecialization").value=c.specialization;
+      document.getElementById("conPhone").value=c.phone;
+      document.getElementById("conEmail").value=c.email;
+      document.getElementById("conAddress").value=c.address;
+      document.getElementById("conExperience").value=c.experience;
+      document.getElementById("conType").value=c.type;
+      if(c.photo){ document.getElementById("preview").src=c.photo; document.getElementById("preview").style.display="block"; }
+      document.querySelectorAll(".day-btn").forEach(b=>b.classList.remove("active"));
+      document.querySelectorAll(".time-btn").forEach(b=>b.classList.remove("active"));
+      c.days.forEach(d=>document.querySelectorAll(".day-btn").forEach(b=>{if(b.innerText===d)b.classList.add("active")}));
+      c.times.forEach(t=>document.querySelectorAll(".time-btn").forEach(b=>{if(b.innerText===t)b.classList.add("active")}));
+    }
+
+    function deleteConsultant(index){
+      if(confirm("Delete this consultant?")){ consultants.splice(index,1); localStorage.setItem("consultants",JSON.stringify(consultants)); renderConsultants();}
+    }
+
+    function showConsultantDetails(c){
+  const popup=document.getElementById("consultantDetailPopup");
+  const content=document.getElementById("consultantDetailContent");
+
+  content.innerHTML = `
+    <h2>${c.name}</h2>
+    <img src="${c.photo}" alt="Photo">
+    <div class="detail-row"><strong>ID:</strong> <span>${c.id}</span></div>
+    <div class="detail-row"><strong>Qualification:</strong> <span>${c.qualification}</span></div>
+    <div class="detail-row"><strong>Specialization:</strong> <span>${c.specialization}</span></div>
+    <div class="detail-row"><strong>Phone:</strong> <span>${c.phone}</span></div>
+    <div class="detail-row"><strong>Email:</strong> <span>${c.email || '-'}</span></div>
+    <div class="detail-row"><strong>Address:</strong> <span>${c.address || '-'}</span></div>
+    <div class="detail-row"><strong>Experience:</strong> <span>${c.experience || '-'}</span></div>
+    <div class="detail-row"><strong>Available Days:</strong> <span>${c.days.join(', ') || '-'}</span></div>
+    <div class="detail-row"><strong>Available Times:</strong> <span>${c.times.join(', ') || '-'}</span></div>
+    <div class="detail-row"><strong>Consultation Type:</strong> <span>${c.type || '-'}</span></div>
+    <button onclick="document.getElementById('consultantDetailPopup').style.display='none'">OK</button>
+  `;
+
+  popup.style.display="flex";
+}
+      
+    function searchConsultant(){
+      const term=document.getElementById("searchConsultant").value.toLowerCase();
+      document.querySelectorAll(".consultant-card").forEach(card=>{
+        card.style.display=card.innerText.toLowerCase().includes(term)?"block":"none";
+      });
+    }
+
+    // INITIAL LOAD
+    renderConsultants();
+    
+  </script>
+  <script>
+  // ======================== Live Date & Time ========================
+  function updateDateTime() {
+    const now = new Date();
+    const options = { weekday: 'short', year: 'numeric', month: 'short', day: 'numeric' };
+    const dateStr = now.toLocaleDateString(undefined, options);
+    const timeStr = now.toLocaleTimeString(undefined, {hour12: false});
+    document.getElementById("dateTime").textContent = `${dateStr} | ${timeStr}`;
+  }
+
+  // Update immediately and then every second
+  updateDateTime();
+  setInterval(updateDateTime, 1000);
+</script>
+<script>
+function confirmLogout(event) {
+  event.preventDefault();
+  if(confirm("Are you sure you want to logout?")){
+    alert("Logged out successfully!");
+    window.location.href="index.html";
+  }
+}
+
+document.addEventListener('DOMContentLoaded', ()=>{
+  const logoutBtn = document.getElementById('logoutBtn');
+  if(logoutBtn) logoutBtn.addEventListener('click', confirmLogout);
+});
+</script>
+<script src="dashboard.js"></script>
+
+</body>
+</html>

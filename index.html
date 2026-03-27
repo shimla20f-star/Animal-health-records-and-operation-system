@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Veterinary Login</title>
+  <link rel="stylesheet" href="login.css">
+</head>
+<body>
+
+<div class="container slide-in" id="main-container">
+
+  <!-- LEFT SIDE -->
+  <div class="left">
+    <video autoplay loop muted playsinline class="vet-video">
+      <source src="280600_medium.mp4" type="video/mp4">
+    </video>
+
+    <div class="overlay">
+      <p class="welcome-text">Welcome to</p>
+      <h2 class="main-title">
+        <span class="first-line">Animal Health Records</span><br>
+        <span class="highlighted-part">Operation System</span>
+      </h2>
+      <p class="sub-text">
+        Cloud-based, streamlined veterinary management system with centralized, user-friendly platform
+      </p>
+    </div>
+  </div>
+
+  <!-- RIGHT SIDE (Login Form) -->
+  <div class="right">
+    <div class="login-box">
+      <h2>Login</h2>
+      <p>Enter your credentials</p>
+
+      <form id="loginForm">
+        <label>Email</label>
+        <input type="email" id="loginEmail" placeholder="Enter email" required>
+
+        <label>Password</label>
+        <div class="password-box">
+          <input type="password" id="loginPassword" placeholder="Enter password" required>
+          <span onclick="togglePassword()">👁</span>
+        </div>
+
+        <div class="options-forget">
+          <label for="remember">
+            <input type="checkbox" id="remember" disabled>
+            Remember Me
+          </label>
+          <a href="#" class="forgot-password">Forgot Password?</a>
+        </div>
+
+        <button type="submit">Sign In</button>
+
+        <div class="register-link">
+          <p>Don't have an account? <a href="signup.html">Sign Up</a></p>
+        </div>
+      </form>
+    </div>
+  </div>
+
+</div>
+
+<script type="module">
+  // Firebase Imports
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/12.11.0/firebase-app.js";
+  import { getAuth, signInWithEmailAndPassword, sendPasswordResetEmail } from "https://www.gstatic.com/firebasejs/12.11.0/firebase-auth.js";
+
+  // Firebase Config
+  const firebaseConfig = {
+    apiKey: "AIzaSyCWRQiCJee83h_VcYgb66EA-it4ITkZxWk",
+    authDomain: "veterinarylogin.firebaseapp.com",
+    projectId: "veterinarylogin",
+    storageBucket: "veterinarylogin.firebasestorage.app",
+    messagingSenderId: "448450333210",
+    appId: "1:448450333210:web:1714195b4956e05a965fa3"
+  };
+
+  // Initialize Firebase
+  const app = initializeApp(firebaseConfig);
+  const auth = getAuth(app);
+
+  // Password toggle
+  window.togglePassword = function() {
+    const pwd = document.getElementById("loginPassword");
+    pwd.type = (pwd.type === "password") ? "text" : "password";
+  };
+
+  // Remember me enable/disable
+  const loginEmail = document.getElementById('loginEmail');
+  const loginPassword = document.getElementById('loginPassword');
+  const rememberCheckbox = document.getElementById('remember');
+
+  function toggleRememberMe() {
+    if(loginEmail.value.trim() && loginPassword.value.trim()){
+      rememberCheckbox.disabled = false;
+    } else {
+      rememberCheckbox.disabled = true;
+      rememberCheckbox.checked = false;
+    }
+  }
+
+  loginEmail.addEventListener('input', toggleRememberMe);
+  loginPassword.addEventListener('input', toggleRememberMe);
+
+  // Login Form
+  const loginForm = document.getElementById('loginForm');
+  loginForm.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const email = loginEmail.value.trim();
+    const password = loginPassword.value.trim();
+
+    try {
+      const userCredential = await signInWithEmailAndPassword(auth, email, password);
+      alert("Login Successful! Welcome " + userCredential.user.email);
+      window.location.href = "dashboardpage.html"; // redirect
+    } catch (error) {
+      alert("Login failed: " + error.message);
+    }
+  });
+
+  // Forgot password
+  const forgotPasswordLink = document.querySelector('.forgot-password');
+  forgotPasswordLink.addEventListener('click', async (e) => {
+    e.preventDefault();
+    const email = prompt("Enter your email to reset password:");
+    if(!email) return alert("Email is required.");
+    try {
+      await sendPasswordResetEmail(auth, email);
+      alert("Password reset email sent!");
+    } catch (error) {
+      alert("Error: " + error.message);
+    }
+  });
+</script>
+
+</body>
+</html>

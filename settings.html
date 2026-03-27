@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Settings</title>
+
+  <link rel="stylesheet" href="dashboard.css">
+  <link rel="stylesheet" href="settings.css">
+
+  <!-- Icons -->
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined">
+</head>
+
+<body>
+
+<!-- SIDEBAR -->
+<aside class="sidebar">
+  <div class="logo">
+    <img src="7a6f867d646ae952da35b16d518153cd.jpg">
+    <h2>ARAOS</h2>
+  </div>
+
+  <input type="text" placeholder="Search..." class="search-box">
+
+  <ul class="links">
+      <h4>Main Menu</h4>
+      <li><span class="material-symbols-outlined">dashboard</span><a href="dashboardpage.html">Dashboard</a></li>
+      <li><span class="material-symbols-outlined">pets</span><a href="petsandowners.html">Pets & Owners</a></li>
+      <li><span class="material-symbols-outlined">event</span><a href="appointments.html">Appointments</a></li>
+      <li><span class="material-symbols-outlined">medical_information</span><a href="medicalrecords.html">Medical Records</a></li>
+      <li><span class="material-symbols-outlined">badge</span><a href="consultants.html">Consultants</a></li>
+      <li><span class="material-symbols-outlined">inventory_2</span><a href="inventory.html">Inventory</a></li>
+      <li><span class="material-symbols-outlined">receipt_long</span><a href="billing.html">Billing</a></li>
+      <li><span class="material-symbols-outlined">bar_chart</span><a href="reports.html">Reports</a></li>
+      <li><span class="material-symbols-outlined">smart_toy</span><a href="chatbot.html">Chatbot</a></li>
+      <hr>
+      <li><span class="material-symbols-outlined">settings</span><a href="settings.html">Settings</a></li>
+      <li class="logout-link" id="logoutBtn">
+  <span class="material-symbols-outlined">logout</span>
+  <a href="#">Logout</a>
+</li>
+    </ul>
+</aside>
+
+<!-- MAIN -->
+<main class="main-content">
+
+  <!-- TOP BAR -->
+  <div class="top-box">
+    <div class="appointment-header">
+      <div class="title-section">
+        <h2>Settings</h2>
+        <p class="sub-text">Manage system preferences</p>
+      </div>
+    </div>
+
+    <div class="top-controls">
+      <div class="theme-toggle" onclick="toggleTheme()">
+        <span class="material-symbols-outlined" id="themeIcon">dark_mode</span>
+      </div>
+      <div id="date" class="date-box"></div>
+    </div>
+  </div>
+  
+
+  <!-- SETTINGS CONTENT -->
+<div class="settings-container">
+
+  <!-- LANGUAGE & THEME -->
+  <div class="settings-card highlight">
+    <h3>Language & Theme</h3>
+
+    <label>Language</label>
+    <select id="language">
+      <option>English</option>
+      <option>Sinhala</option>
+      <option>Tamil</option>
+      <option>Arabic</option>
+      <option>Hindi</option>
+      <option>Chinese</option>
+      <option>Spanish</option>
+      <option>French</option>
+      <option>German</option>
+      <option>Japanese</option>
+      <option>Korean</option>
+      <option>Russian</option>
+    </select>
+
+    <label>Theme Color</label>
+    <input type="color" id="themeColor">
+  </div>
+
+  <!-- LOGO -->
+  <div class="settings-card highlight">
+    <h3>Logo Settings</h3>
+    <input type="file" id="logoUpload">
+  </div>
+
+  <!-- CLINIC INFO -->
+  <div class="settings-card highlight">
+    <h3>Clinic Information</h3>
+
+    <input type="text" id="clinicName" placeholder="Clinic Name">
+    <input type="text" id="clinicAddress" placeholder="Clinic Address">
+    <input type="text" id="clinicPhone" placeholder="Phone Number">
+    <input type="email" id="clinicEmail" placeholder="Email Address">
+  </div>
+
+  <!-- BACKUP -->
+  <div class="settings-card highlight">
+    <h3>Backup & Restore</h3>
+
+    <button onclick="exportData()" class="btn-export">
+      <span class="material-symbols-outlined">download</span>
+      Export Data
+    </button>
+
+    <input type="file" id="importFile" hidden>
+    <button onclick="document.getElementById('importFile').click()" class="btn-import">
+      <span class="material-symbols-outlined">upload</span>
+      Import Data
+    </button>
+  </div>
+
+  <!-- SAVE -->
+  <div class="save-section">
+    <button onclick="confirmSave()" class="btn-save">
+      <span class="material-symbols-outlined">save</span>
+      Save Settings
+    </button>
+  </div>
+
+</div>
+
+</main>
+<script>
+function confirmLogout(event) {
+  event.preventDefault();
+  if(confirm("Are you sure you want to logout?")){
+    alert("Logged out successfully!");
+    window.location.href="index.html";
+  }
+}
+
+document.addEventListener('DOMContentLoaded', ()=>{
+  const logoutBtn = document.getElementById('logoutBtn');
+  if(logoutBtn) logoutBtn.addEventListener('click', confirmLogout);
+});
+</script>
+<script src="dashboard.js"></script>
+
+<script type="module" src="firebase-init.js"></script>
+<script type="module" src="shared-data.js"></script>
+
+</body>
+</html>

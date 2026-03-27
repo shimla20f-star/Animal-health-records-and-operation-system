@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dashboard</title>
+
+<link rel="stylesheet" href="dashboard.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined">
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<style>
+/* ===== DASHBOARD CARDS ===== */
+.dashboard-cards {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 15px;
+  margin: 20px 0;
+}
+.dashboard-card {
+  flex: 1 1 250px;
+  padding: 20px;
+  border-radius: 15px;
+  cursor: pointer;
+  transition: 0.3s;
+  text-align: center;
+  font-weight: bold;
+  position: relative;
+  min-height: 120px;
+  backdrop-filter: blur(10px);
+  background: rgba(255,255,255,0.1);
+  color: #0e0c0c;
+  font-size: 20px;
+  margin-bottom: 5px;
+}
+.dashboard-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+}
+.card-animals { background: linear-gradient(135deg,#42a5f5,#478ed1); }
+.card-today { background: linear-gradient(135deg,#ff7043,#f4511e); }
+.card-monthly { background: linear-gradient(135deg,#66bb6a,#43a047); }
+.card-total { background: linear-gradient(135deg,#ab47bc,#8e24aa); }
+.card-consult { background: linear-gradient(135deg,#ffa726,#fb8c00); }
+.card-upcoming { background: linear-gradient(135deg,#920942,#728088); }
+.card-lowstock { background: linear-gradient(135deg,#ef5350,#e53935); }
+.card-vaccine { background: linear-gradient(135deg,#26a69a,#00796b); }
+
+/* ===== CHARTS ===== */
+.chart-container {
+  margin-top: 20px;
+  background: rgba(255,255,255,0.1);
+  padding: 15px;
+  border-radius: 15px;
+}
+canvas {
+  border-radius: 10px;
+  padding: 10px;
+  max-height: 350px;
+}
+
+/* ===== POPUP ===== */
+.popup-overlay {
+  display: none;
+  position: fixed;
+  top:0; left:0;
+  width: 100%; height: 100%;
+  background: rgba(0,0,0,0.7);
+  justify-content: center;
+  align-items: center;
+  z-index: 1000;
+}
+.popup-box {
+  background: #1e1e1e;
+  padding: 20px;
+  border-radius: 15px;
+  width: 450px;
+  max-height: 80vh;
+  overflow-y: auto;
+  color: #fff;
+}
+.popup-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.popup-header .close-btn {
+  cursor: pointer;
+  font-size: 20px;
+  color: #fff;
+}
+ul.popup-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+ul.popup-list li {
+  margin: 5px 0;
+  padding: 5px;
+  background: #333;
+  border-radius: 5px;
+}
+
+/* DARK MODE */
+body.dark-mode {
+  background: #121212;
+  color: #eee;
+}
+body.dark-mode .dashboard-card {
+  color: #fff;
+}
+body.dark-mode .chart-container {
+  background: rgba(0,0,0,0.3);
+}
+</style>
+</head>
+
+<body>
+<!-- SIDEBAR -->
+<aside class="sidebar">
+  <div class="logo">
+    <img src="7a6f867d646ae952da35b16d518153cd.jpg" alt="Logo">
+    <h2>ARAOS</h2>
+  </div>
+  <input type="text" placeholder="Search..." class="search-box" id="sidebarSearch">
+  <ul class="links">
+    <h4>Main Menu</h4>
+    <li><span class="material-symbols-outlined">dashboard</span><a href="dashboard.html">Dashboard</a></li>
+    <li><span class="material-symbols-outlined">pets</span><a href="petsandowners.html">Pets & Owners</a></li>
+    <li><span class="material-symbols-outlined">event</span><a href="appointments.html">Appointments</a></li>
+    <li><span class="material-symbols-outlined">medical_information</span><a href="medicalrecords.html">Medical Records</a></li>
+    <li><span class="material-symbols-outlined">badge</span><a href="consultants.html">Consultants</a></li>
+    <li><span class="material-symbols-outlined">inventory_2</span><a href="inventory.html">Inventory</a></li>
+    <li><span class="material-symbols-outlined">receipt_long</span><a href="billing.html">Billing</a></li>
+    <li><span class="material-symbols-outlined">bar_chart</span><a href="reports.html">Reports</a></li>
+    <li><span class="material-symbols-outlined">smart_toy</span><a href="chatbot.html">Chatbot</a></li>
+    <hr>
+    <li><span class="material-symbols-outlined">settings</span><a href="#">Settings</a></li>
+    <li class="logout-link" id="logoutBtn">
+      <span class="material-symbols-outlined">logout</span>
+      <a href="#">Logout</a>
+    </li>
+  </ul>
+</aside>
+
+<!-- MAIN CONTENT -->
+<main class="main-content">
+  <!-- TOP BAR -->
+  <div class="top-box" style="display:flex; justify-content:space-between; align-items:center; margin-bottom:15px;">
+    <div class="title-section">
+      <h2>Dashboard</h2>
+      <p class="sub-text">Clinic Analytics Overview</p>
+    </div>
+    <div class="top-controls">
+      <div class="theme-toggle" onclick="toggleTheme()">
+        <span class="material-symbols-outlined" id="themeIcon">dark_mode</span>
+      </div>
+      <div id="date" class="date-box" style="font-weight:bold;"></div>
+    </div>
+  </div>
+
+  <!-- DASHBOARD CARDS -->
+  <div class="dashboard-cards">
+    <div class="dashboard-card card-animals" id="totalPets">Total Pets: 0</div>
+    <div class="dashboard-card card-today" id="todaysAppointments">Today's Appointments: 0</div>
+    <div class="dashboard-card card-monthly" id="monthlyRevenue">Monthly Revenue: ₹0</div>
+    <div class="dashboard-card card-total" id="totalRevenue">Total Revenue: ₹0</div>
+    <div class="dashboard-card card-consult" id="recentConsultations">Recent Consultations: 0</div>
+    <div class="dashboard-card card-upcoming" id="upcomingAppointments">Upcoming Appointments: 0</div>
+    <div class="dashboard-card card-lowstock" id="lowStockItems">Low Stock Items: 0</div>
+    <div class="dashboard-card card-vaccine" id="vaccinationReminders">Vaccination Reminders: 0</div>
+  </div>
+
+  <!-- CHARTS -->
+  <div class="chart-container">
+    <h3>Most Common Diseases</h3>
+    <canvas id="diseaseChart"></canvas>
+  </div>
+  <div class="chart-container">
+    <h3>Inventory Category Distribution</h3>
+    <canvas id="inventoryChart"></canvas>
+  </div>
+  <div class="chart-container">
+    <h3>Monthly Revenue Chart</h3>
+    <canvas id="revenueChart"></canvas>
+  </div>
+  <div class="chart-container">
+    <h3>Pet Type Distribution</h3>
+    <canvas id="petTypeChart"></canvas>
+  </div>
+</main>
+
+<!-- POPUP -->
+<div id="dataPopup" class="popup-overlay">
+  <div class="popup-box">
+    <div class="popup-header">
+      <h3 id="popupTitle">Details</h3>
+      <span class="close-btn" onclick="document.getElementById('dataPopup').style.display='none'">✖</span>
+    </div>
+    <ul class="popup-list" id="popupList"></ul>
+  </div>
+</div>
+
+<script>
+/* ===== THEME TOGGLE ===== */
+function toggleTheme() {
+  document.body.classList.toggle("dark-mode");
+  document.getElementById("themeIcon").innerText = document.body.classList.contains("dark-mode") ? "light_mode" : "dark_mode";
+}
+
+/* ===== DATE TIME ===== */
+function updateDateTime(){
+  const dateBox = document.getElementById("date");
+  const now = new Date();
+
+  const options = {
+    weekday: 'short',
+    year: 'numeric',
+    month: 'short',
+    day: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
+    second: '2-digit'
+  };
+
+  dateBox.innerText = now.toLocaleString('en-US', options);
+}
+setInterval(updateDateTime, 1000);
+updateDateTime();
+
+/* ===== POPUP ===== */
+function showPopup(title, items){
+  document.getElementById("popupTitle").innerText = title;
+  const ul = document.getElementById("popupList");
+  ul.innerHTML = "";
+  items.forEach(i=>{
+    const li = document.createElement("li");
+    li.innerText = i;
+    ul.appendChild(li);
+  });
+  document.getElementById("dataPopup").style.display = "flex";
+}
+
+/* ===== LOGOUT ===== */
+function confirmLogout(event){
+  event.preventDefault();
+  if(confirm("Are you sure you want to logout?")){
+    alert("Logged out successfully!");
+    window.location.href = "index.html";
+  }
+}
+document.addEventListener('DOMContentLoaded', ()=>{
+  const logoutBtn = document.getElementById('logoutBtn');
+  if(logoutBtn) logoutBtn.addEventListener('click', confirmLogout);
+});
+
+/* ===== DASHBOARD DATA ===== */
+function loadDashboard(){
+  let pets = JSON.parse(localStorage.getItem("pets")) || [];
+  let appointments = JSON.parse(localStorage.getItem("appointments")) || [];
+  let billing = JSON.parse(localStorage.getItem("billing")) || [];
+  let inventory = JSON.parse(localStorage.getItem("inventory")) || [];
+  let medicalRecords = JSON.parse(localStorage.getItem("medicalRecords")) || [];
+
+  const today = new Date();
+  const todayStr = today.toISOString().split("T")[0];
+
+  // TOTAL PETS
+  document.getElementById("totalPets").innerText = `Total Pets\n${pets.length}`;
+  document.getElementById("totalPets").onclick = () =>
+    showPopup("All Pets", pets.map(p => `${p.ownerName || '-'} - ${p.petName || '-'} (${p.type || '-'})`));
+
+  // TODAY'S APPOINTMENTS
+  const todayAppointments = appointments.filter(a => a.date === todayStr);
+  document.getElementById("todaysAppointments").innerText = `Today's Appointments\n${todayAppointments.length}`;
+  document.getElementById("todaysAppointments").onclick = () => {
+    const items = todayAppointments.map(a=>`Owner: ${a.ownerName||'-'} | Pet: ${a.petName||'-'} | Consultant: ${a.consultantName||'-'} | Time: ${a.time||'-'} | Reason: ${a.reason||'-'}`);
+    showPopup("Today's Appointments", items);
+  };
+
+  // UPCOMING APPOINTMENTS
+  const upcoming = appointments.filter(a => new Date(a.date) > today);
+  document.getElementById("upcomingAppointments").innerText = `Upcoming Appointments\n${upcoming.length}`;
+  document.getElementById("upcomingAppointments").onclick = () => {
+    const items = upcoming.map(a=>`Owner: ${a.ownerName||'-'} | Pet: ${a.petName||'-'} | Date: ${a.date||'-'} | Time: ${a.time||'-'} | Reason: ${a.reason||'-'}`);
+    showPopup("Upcoming Appointments", items);
+  };
+
+  // REVENUE
+  const totalRevenue = billing.reduce((sum, inv) => sum + parseFloat(inv.totalAmount||0),0);
+  const currentMonth = today.getMonth();
+  const currentYear = today.getFullYear();
+  const monthlyRevenue = billing.filter(inv=>{ 
+    const d = new Date(inv.invoiceDate); 
+    return d.getMonth()===currentMonth && d.getFullYear()===currentYear;
+  }).reduce((sum,inv)=>sum + parseFloat(inv.totalAmount||0),0);
+
+  document.getElementById("totalRevenue").innerText = `Total Revenue\n₹${totalRevenue.toFixed(2)}`;
+  document.getElementById("monthlyRevenue").innerText = `Monthly Revenue\n₹${monthlyRevenue.toFixed(2)}`;
+
+  document.getElementById("totalRevenue").onclick = ()=>showPopup("All Invoices", billing.map(inv=>`${inv.invoiceID} | ${inv.owner} | ${inv.pet} | ₹${inv.totalAmount}`));
+  document.getElementById("monthlyRevenue").onclick = ()=>showPopup("This Month's Invoices", billing.filter(inv=> new Date(inv.invoiceDate).getMonth()===currentMonth).map(inv=>`${inv.invoiceID} | ${inv.owner} | ${inv.pet} | ₹${inv.totalAmount}`));
+
+  // CONSULTATIONS
+  document.getElementById("recentConsultations").innerText = `Consultations\n${medicalRecords.length}`;
+  document.getElementById("recentConsultations").onclick = () => {
+    const items = medicalRecords.map(r=>`Owner: ${r.ownerName||'-'} | Pet: ${r.petName||'-'} | Diagnosis: ${r.diagnosis||'-'} | Vaccination: ${r.vaccination||'-'} | Medicines: ${r.pmedicines||'-'} | Allergies: ${r.allergies||'-'}`);
+    showPopup("All Consultations", items);
+  };
+
+  // LOW STOCK
+  const lowStock = inventory.filter(i => i.quantity <= 5);
+  document.getElementById("lowStockItems").innerText = `Low Stock\n${lowStock.length}`;
+  document.getElementById("lowStockItems").onclick = ()=>showPopup("Low Stock Items", lowStock.map(i=>`${i.name || '-'} (Qty: ${i.quantity || 0})`));
+
+  // VACCINATION
+  const vaccinatedPets = medicalRecords.filter(r => r.vaccination && r.vaccination.trim() !== "");
+  document.getElementById("vaccinationReminders").innerText = `Vaccination Reminders\n${vaccinatedPets.length}`;
+  document.getElementById("vaccinationReminders").onclick = () => {
+    if(vaccinatedPets.length===0){ alert("No pets have vaccination info yet!"); return; }
+    showPopup("Vaccinated Pets", vaccinatedPets.map(r=>`${r.petName||'-'} (${r.ownerName||'-'}): ${r.vaccination}`));
+  };
+
+  // CHARTS
+  const diseaseCounts = {};
+  medicalRecords.forEach(r=>{ if(r.diagnosis) diseaseCounts[r.diagnosis]=(diseaseCounts[r.diagnosis]||0)+1; });
+  new Chart(document.getElementById("diseaseChart"), { type:'bar', data:{ labels:Object.keys(diseaseCounts), datasets:[{label:'Cases', data:Object.values(diseaseCounts), backgroundColor:'#42a5f5'}] }, options:{ responsive:true }});
+
+  const catCounts = {};
+  inventory.forEach(i=>{ if(i.category) catCounts[i.category]=(catCounts[i.category]||0)+1; });
+  new Chart(document.getElementById("inventoryChart"), { type:'pie', data:{ labels:Object.keys(catCounts), datasets:[{data:Object.values(catCounts), backgroundColor:['#42a5f5','#ff7043','#66bb6a','#ab47bc','#ffa726']}] }, options:{ responsive:true }});
+
+  const revenueData = Array(12).fill(0);
+  billing.forEach(b => { const month = new Date(b.invoiceDate).getMonth(); revenueData[month] += Number(b.totalAmount||0); });
+  new Chart(document.getElementById("revenueChart"), { type:'line', data:{ labels:["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"], datasets:[{label:'Monthly Revenue', data:revenueData, borderColor:'#42a5f5', backgroundColor:'rgba(66,165,245,0.2)', fill:true, tension:0.3, pointRadius:4, pointHoverRadius:6}] }, options:{ responsive:true, maintainAspectRatio:false, plugins:{legend:{display:true}}, scales:{y:{beginAtZero:true}}}});
+
+  // PET TYPE DOUGHNUT CHART
+  const species = {};
+  pets.forEach(p=>{ species[p.species] = (species[p.species]||0)+1; });
+  new Chart(document.getElementById("petTypeChart"), { type:'doughnut', data:{ labels:Object.keys(species), datasets:[{data:Object.values(species), backgroundColor:['#42a5f5','#ff7043','#66bb6a','#ab47bc','#ffa726']}] }, options:{ responsive:true }});
+}
+
+// LOAD DASHBOARD
+window.addEventListener("load", loadDashboard);
+setInterval(loadDashboard, 3000);
+</script>
+<script src="dashboard.js"></script>
+<script type="module" src="firebase-init.js"></script>
+<script type="module" src="shared-data.js"></script>
+</body>
+</html>

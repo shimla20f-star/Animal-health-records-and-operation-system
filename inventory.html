@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Inventory</title>
+
+  <!-- Dashboard CSS -->
+  <link rel="stylesheet" href="dashboard.css">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined">
+
+  <style>
+    /* TOP BAR */
+    .top-box {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+    }
+
+    /* CARDS */
+    #inventoryCards {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 20px;
+      margin-top: 20px;
+    }
+
+    .inventory-card {
+      background: #fff;
+      padding: 15px;
+      border-radius: 12px;
+      width: 250px;
+      cursor: pointer;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+      position: relative;
+    }
+
+    .inventory-card h3 {
+      margin: 5px 0;
+      font-size: 18px;
+    }
+
+    .edit-btn, .delete-btn {
+      padding: 4px 8px;
+      margin: 2px;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+      font-size: 12px;
+    }
+
+    .edit-btn { background: #28a745; color: white; }
+    .delete-btn { background: #dc3545; color: white; }
+
+    /* POPUP */
+    .popup-overlay {
+      display: none;
+      position: fixed;
+      top:0; left:0; width:100%; height:100%;
+      background: rgba(0,0,0,0.5);
+      justify-content: center;
+      align-items: center;
+      z-index: 1000;
+    }
+
+    .popup-box {
+      background: white;
+      padding: 20px;
+      border-radius: 15px;
+      width: 480px;
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+
+    .popup-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .popup-header .close-btn {
+      cursor: pointer;
+      font-size: 20px;
+    }
+
+    .form-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    .form-grid input, .form-grid select {
+      padding: 8px;
+      border-radius: 8px;
+      border: 1px solid #ccc;
+      width: 100%;
+    }
+
+    .form-row {
+      display: flex;
+      gap: 10px;
+    }
+
+    .form-row input, .form-row select {
+      flex: 1;
+    }
+
+    .form-buttons {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    /* DETAILS POPUP */
+    #inventoryDetailPopup {
+      display: none;
+      position: fixed;
+      top:0; left:0; width:100%; height:100%;
+      background: rgba(0,0,0,0.5);
+      justify-content: center;
+      align-items: center;
+      z-index: 1001;
+    }
+
+    #inventoryDetailPopup .popup-content {
+      background: #fff;
+      padding: 20px;
+      border-radius: 15px;
+      width: 400px;
+    }
+
+    #inventoryDetailPopup .close-btn {
+      cursor: pointer;
+      float: right;
+      font-size: 20px;
+    }
+
+    #inventoryDetailPopup p {
+      margin: 5px 0;
+    }
+  </style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<aside class="sidebar">
+  <div class="logo">
+    <img src="7a6f867d646ae952da35b16d518153cd.jpg">
+    <h2>ARAOS</h2>
+  </div>
+
+  <input type="text" placeholder="Search..." class="search-box">
+
+  <ul class="links">
+    <h4>Main Menu</h4>
+    <li><span class="material-symbols-outlined">dashboard</span><a href="dashboardpage.html">Dashboard</a></li>
+    <li><span class="material-symbols-outlined">pets</span><a href="petsandowners.html">Pets & Owners</a></li>
+    <li><span class="material-symbols-outlined">event</span><a href="appointments.html">Appointments</a></li>
+    <li><span class="material-symbols-outlined">medical_information</span><a href="medicalrecords.html">Medical Records</a></li>
+    <li><span class="material-symbols-outlined">badge</span><a href="consultants.html">Consultants</a></li>
+    <li><span class="material-symbols-outlined">inventory_2</span><a href="inventory.html">Inventory</a></li>
+    <li><span class="material-symbols-outlined">receipt_long</span><a href="billing.html">Billing</a></li>
+    <li><span class="material-symbols-outlined">bar_chart</span><a href="reports.html">Reports</a></li>
+    <li><span class="material-symbols-outlined">smart_toy</span><a href="chatbot.html">Chatbot</a></li>
+    <hr>
+    <li><span class="material-symbols-outlined">settings</span><a href="settings.html">Settings</a></li>
+    <li class="logout-link" id="logoutBtn">
+  <span class="material-symbols-outlined">logout</span>
+  <a href="#">Logout</a>
+</li>
+  </ul>
+</aside>
+
+<!-- MAIN -->
+<main class="main-content">
+
+  <!-- TOP BAR -->
+  <div class="top-box">
+    <div class="appointment-header">
+      <div class="title-section">
+        <h2>Inventory</h2>
+        <p class="sub-text">Manage inventory items</p>
+      </div>
+    </div>
+    <div class="top-controls">
+      <div class="theme-toggle" onclick="toggleTheme()">
+        <span id="themeIcon" class="material-symbols-outlined">dark_mode</span>
+      </div>
+      <div id="date" class="date-box"></div>
+    </div>
+  </div>
+
+  <!-- ACTION BAR -->
+  <div class="appointment-actions">
+    <input type="text" id="searchItem" placeholder="Search items..." class="search-bar" onkeyup="searchItem()">
+    <button class="add-btn" onclick="openInventoryPopup()">+ Add Item</button>
+  </div>
+
+  <!-- CARDS -->
+  <div id="inventoryCards"></div>
+
+</main>
+
+<!-- ADD/EDIT POPUP -->
+<div id="inventoryPopup" class="popup-overlay">
+  <div class="popup-box">
+    <div class="popup-header">
+      <h2>Add Inventory Item</h2>
+      <span class="close-btn" onclick="closeInventoryPopup()">✖</span>
+    </div>
+
+    <form id="inventoryForm" class="form-grid">
+      <div class="form-row">
+        <select id="ownerName" required>
+          <option value="">Select Owner *</option>
+        </select>
+        <select id="petName" required>
+          <option value="">Select Pet *</option>
+        </select>
+      </div>
+
+      <input type="text" id="itemName" placeholder="Item Name *" required>
+      <select id="category" required>
+        <option value="">Select Category *</option>
+        <option>Medicines and Drugs</option>
+        <option>Vaccines</option>
+        <option>Medical Supplies</option>
+        <option>Equipment</option>
+        <option>Pet Food</option>
+        <option>Pet Products</option>
+        <option>Grooming Items</option>
+      </select>
+
+      <div class="form-row">
+        <input type="number" id="quantity" placeholder="Quantity *" min="0" required>
+        <input type="number" id="price" placeholder="Price *" min="0" step="0.01" required>
+      </div>
+
+      <div class="form-row">
+        <input type="text" id="supplier" placeholder="Supplier Name *" required>
+        <input type="date" id="expiry" placeholder="Expiry Date">
+      </div>
+
+      <select id="stockStatus" required>
+        <option value="">Select Stock Status *</option>
+        <option>Available</option>
+        <option>Low</option>
+      </select>
+
+      <div class="form-buttons">
+        <button type="button" onclick="closeInventoryPopup()">Cancel</button>
+        <button type="submit" class="btn-save">Save</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- DETAILS POPUP -->
+<div id="inventoryDetailPopup">
+  <div class="popup-content">
+    <span class="close-btn" onclick="closeDetailPopup()">✖</span>
+    <div id="inventoryDetailContent"></div>
+    <div class="form-buttons" style="justify-content:flex-end;">
+      <button onclick="closeDetailPopup()" class="btn-save">OK</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  // Theme toggle
+  function toggleTheme(){
+    document.body.classList.toggle("dark-mode");
+    document.getElementById("themeIcon").innerText = document.body.classList.contains("dark-mode") ? "light_mode" : "dark_mode";
+  }
+
+  // Date/Time
+  function updateDateTime(){
+    const now = new Date();
+    const days=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
+    const months=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+    document.getElementById("date").innerText = `${days[now.getDay()]}, ${months[now.getMonth()]} ${now.getDate()}, ${now.getFullYear()} ${now.toLocaleTimeString()}`;
+  }
+  setInterval(updateDateTime,1000);
+  updateDateTime();
+
+  // Inventory data
+  let inventory = JSON.parse(localStorage.getItem("inventory")) || [];
+  let editIndex = null;
+
+  const inventoryForm = document.getElementById("inventoryForm");
+  const inventoryCards = document.getElementById("inventoryCards");
+
+  function openInventoryPopup(){
+    document.getElementById("inventoryPopup").style.display="flex";
+    populateOwnerPetDropdowns();
+  }
+  function closeInventoryPopup(){
+    document.getElementById("inventoryPopup").style.display="none";
+    inventoryForm.reset();
+    editIndex = null;
+  }
+
+  inventoryForm.addEventListener("submit", function(e){
+    e.preventDefault();
+    const item = {
+      owner: document.getElementById("ownerName").value,
+      pet: document.getElementById("petName").value,
+      name: document.getElementById("itemName").value,
+      category: document.getElementById("category").value,
+      quantity: document.getElementById("quantity").value,
+      price: document.getElementById("price").value,
+      supplier: document.getElementById("supplier").value,
+      expiry: document.getElementById("expiry").value,
+      stockStatus: document.getElementById("stockStatus").value
+    };
+    if(editIndex!==null) inventory[editIndex]=item;
+    else inventory.push(item);
+    localStorage.setItem("inventory", JSON.stringify(inventory));
+    renderInventory();
+    closeInventoryPopup();
+  });
+
+  function renderInventory(){
+    inventoryCards.innerHTML="";
+    inventory.forEach((item,index)=>{
+      const card=document.createElement("div");
+      card.className="inventory-card";
+      card.innerHTML=`
+        <h3>${item.name}</h3>
+        <p><strong>Owner:</strong> ${item.owner}</p>
+        <p><strong>Pet:</strong> ${item.pet}</p>
+        <p><strong>Category:</strong> ${item.category}</p>
+        <p><strong>Stock Status:</strong> ${item.stockStatus}</p>
+        <button class="edit-btn" onclick="editItem(${index});event.stopPropagation()">Edit</button>
+        <button class="delete-btn" onclick="deleteItem(${index});event.stopPropagation()">Delete</button>
+      `;
+      card.addEventListener("click",()=>showDetailPopup(index));
+      inventoryCards.appendChild(card);
+    });
+  }
+
+  function editItem(index){
+    const item=inventory[index];
+    editIndex=index;
+    openInventoryPopup();
+    document.getElementById("ownerName").value=item.owner;
+    populatePetDropdown(item.owner,item.pet);
+    document.getElementById("itemName").value=item.name;
+    document.getElementById("category").value=item.category;
+    document.getElementById("quantity").value=item.quantity;
+    document.getElementById("price").value=item.price;
+    document.getElementById("supplier").value=item.supplier;
+    document.getElementById("expiry").value=item.expiry;
+    document.getElementById("stockStatus").value=item.stockStatus;
+  }
+
+  function deleteItem(index){
+    if(confirm("Delete this item?")){
+      inventory.splice(index,1);
+      localStorage.setItem("inventory", JSON.stringify(inventory));
+      renderInventory();
+    }
+  }
+
+  function searchItem(){
+    const term=document.getElementById("searchItem").value.toLowerCase();
+    document.querySelectorAll(".inventory-card").forEach(card=>{
+      card.style.display = card.innerText.toLowerCase().includes(term) ? "block":"none";
+    });
+  }
+
+  // Owner/Pet dropdowns
+  function populateOwnerPetDropdowns(){
+    const petsData = JSON.parse(localStorage.getItem("pets")) || [];
+    const ownerSelect = document.getElementById("ownerName");
+    ownerSelect.innerHTML = '<option value="">Select Owner *</option>';
+    [...new Set(petsData.map(p=>p.ownerName))].forEach(owner=>{
+      const opt=document.createElement("option");
+      opt.value=owner;
+      opt.textContent=owner;
+      ownerSelect.appendChild(opt);
+    });
+    populatePetDropdown(ownerSelect.value);
+    ownerSelect.addEventListener("change", function(){ populatePetDropdown(this.value); });
+  }
+
+  function populatePetDropdown(owner, selectedPet=''){
+    const petsData=JSON.parse(localStorage.getItem("pets"))||[];
+    const petSelect=document.getElementById("petName");
+    petSelect.innerHTML='<option value="">Select Pet *</option>';
+    petsData.filter(p=>p.ownerName===owner).forEach(p=>{
+      const opt=document.createElement("option");
+      opt.value=p.petName;
+      opt.textContent=p.petName;
+      if(p.petName===selectedPet) opt.selected=true;
+      petSelect.appendChild(opt);
+    });
+  }
+
+  // DETAILS POPUP
+  function showDetailPopup(index){
+    const item = inventory[index];
+    const container = document.getElementById("inventoryDetailContent");
+    container.innerHTML=`
+      <p><strong>Item Name:</strong> ${item.name}</p>
+      <p><strong>Owner:</strong> ${item.owner}</p>
+      <p><strong>Pet:</strong> ${item.pet}</p>
+      <p><strong>Category:</strong> ${item.category}</p>
+      <p><strong>Quantity:</strong> ${item.quantity}</p>
+      <p><strong>Price:</strong> $${item.price}</p>
+      <p><strong>Supplier:</strong> ${item.supplier}</p>
+      <p><strong>Expiry:</strong> ${item.expiry}</p>
+      <p><strong>Stock Status:</strong> ${item.stockStatus}</p>
+    `;
+    document.getElementById("inventoryDetailPopup").style.display="flex";
+  }
+  function closeDetailPopup(){
+    document.getElementById("inventoryDetailPopup").style.display="none";
+  }
+
+  renderInventory();
+</script>
+<script>
+function confirmLogout(event) {
+  event.preventDefault();
+  if(confirm("Are you sure you want to logout?")){
+    alert("Logged out successfully!");
+    window.location.href="index.html";
+  }
+}
+
+document.addEventListener('DOMContentLoaded', ()=>{
+  const logoutBtn = document.getElementById('logoutBtn');
+  if(logoutBtn) logoutBtn.addEventListener('click', confirmLogout);
+});
+</script>
+<script src="dashboard.js"></script>
+<script type="module" src="firebase-init.js"></script>
+<script type="module" src="shared-data.js"></script>
+</body>
+</html>

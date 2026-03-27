@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ARAOS</title>
+
+  <link rel="stylesheet" href="dashboard.css">
+
+  <!-- Icons -->
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined">
+</head>
+
+<body>
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="logo">
+      <img src="7a6f867d646ae952da35b16d518153cd.jpg" alt="logo">
+      <h2>ARAOS</h2>
+    </div>
+
+    <!-- 🔍 SEARCH -->
+    <input 
+  type="text" 
+  class="search-box" 
+  id="sidebarSearch" 
+  placeholder="Search menu..." 
+  onkeyup="filterMenu()"
+>
+
+    <ul class="links" id="menuList">
+
+  <h4>Main Menu</h4>
+
+  <li>
+    <span class="material-symbols-outlined">dashboard</span>
+    <a href="dashboardpage.html">Dashboard</a>
+  </li>
+
+  <li>
+    <span class="material-symbols-outlined">pets</span>
+    <a href="petsandowners.html">Pets & Owners</a>
+  </li>
+
+  <li>
+    <span class="material-symbols-outlined">event</span>
+    <a href="appointments.html">Appointments</a>
+  </li>
+
+  <li>
+    <span class="material-symbols-outlined">medical_information</span>
+    <a href="medicalrecords.html">Medical Records</a>
+  </li>
+
+  <li>
+    <span class="material-symbols-outlined">badge</span>
+    <a href="consultants.html">Consultants</a>
+  </li>
+
+  <li>
+    <span class="material-symbols-outlined">inventory_2</span>
+    <a href="inventory.html">Inventory</a>
+  </li>
+
+  <li>
+    <span class="material-symbols-outlined">receipt_long</span>
+    <a href="billingandinvoices.html">Billing and Invoices</a>
+  </li>
+
+  <li>
+    <span class="material-symbols-outlined">bar_chart</span>
+    <a href="reports.html">Reports</a>
+  </li>
+
+  <li>
+    <span class="material-symbols-outlined">smart_toy</span>
+    <a href="chatbot.html">Chatbot</a>
+  </li>
+
+  <hr>
+
+  <li>
+    <span class="material-symbols-outlined">settings</span>
+    <a href="settings.html">Settings</a>
+  </li>
+
+  <li class="logout-link">
+    <span class="material-symbols-outlined">logout</span>
+    <a href="#" onclick="confirmLogout()">Logout</a>
+  </li>
+
+</ul>
+  </aside>
+
+  <!-- MAIN CONTENT -->
+  <main class="main-content">
+
+    <!-- ✨ TOP HIGHLIGHT BOX -->
+    <div class="top-box">
+
+      <!-- CENTER TITLE -->
+      <h1 class="main-title">
+       Welcome to Animal Health Records & Operation System
+      </h1>
+
+      <!-- CONTROLS -->
+      <div class="top-controls">
+
+  <!-- LEFT: THEME TOGGLE (CRESCENT STYLE) -->
+  <div class="theme-toggle" onclick="toggleTheme()">
+    <span class="material-symbols-outlined" id="themeIcon">
+      dark_mode
+    </span>
+  </div>
+
+  
+
+    </div>
+
+    
+
+    
+
+  </main>
+
+  <script src="dashboard.js"></script>
+  <script src="script.js"></script>
+  <script>
+function filterMenu() {
+  let input = document.getElementById("sidebarSearch").value.toLowerCase();
+  let items = document.querySelectorAll(".links li");
+
+  items.forEach(function(item) {
+    let text = item.innerText.toLowerCase();
+
+    if (text.includes(input)) {
+      item.style.display = "flex";
+    } else {
+      item.style.display = "none";
+    }
+  });
+}
+</script>
+</body>
+</html>
